@@ -1,0 +1,27 @@
+spring:
+  application:
+  name: forum #项目名称
+
+
+server:
+  port: 9999
+
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/mybatis_test?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: liuyvanwang
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+
+  #配置mybatis xml的文件路径, 在resources下创建mapper文件夹，将xml文件放入
+  mapper-locations: classpath:mapper/*Mapper.xml     # 直接指定文件
+
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl #配置打印MyBatis执行日志
+    map-underscore-to-camel-case: true #配置驼峰自动转换
+
+logging:
+  file:
+    name: log/forum.log #日志持久化路径
