@@ -1,0 +1,42 @@
+package com.lyw.forum.pojo.request.impl;
+
+import com.lyw.forum.common.utils.MD5Utils;
+import com.lyw.forum.common.utils.UUIDUtil;
+import com.lyw.forum.pojo.request.UserRequest;
+import com.lyw.forum.service.IUserService;
+import jakarta.annotation.Resource;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+
+@SpringBootTest
+class UserServiceImplTest {
+
+    @Resource
+    private IUserService userService;
+
+    @Test
+    void createNormalUser() {
+        //构造user对象
+        UserRequest userRequest = new UserRequest();
+        userRequest.setUsername("test");
+
+        //定义一个原始密码
+        String password = "123456";
+        //生成盐
+        String salt = UUIDUtil.UUID_32();
+        //生成密码的密文
+        String md5Password = MD5Utils.md5Salt(password, salt);
+        //设置加密后的密码
+        userRequest.setPassword(md5Password);
+        //设置盐
+        userRequest.setSalt(salt);
+        //设置昵称
+        userRequest.setNickname("测试用户");
+        //调用service层方法
+        userService.createNormalUser(userRequest);
+
+    }
+
+
+}
