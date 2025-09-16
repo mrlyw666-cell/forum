@@ -41,3 +41,7 @@ function setMessageReceiveUserInfo (userId, nickname) {
   $('#index_message_receive_user_name').html('发送给: <strong>' + nickname + '</strong>');
   console.log('value = ' + $('#index_message_receive_user_id').val());
 }
+
+$(document).ajaxSend(function(event,xhr,options){
+    xhr.setRequestHeader("user_token", localStorage.getItem("token"));
+});

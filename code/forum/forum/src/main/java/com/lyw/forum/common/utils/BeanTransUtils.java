@@ -3,20 +3,52 @@ package com.lyw.forum.common.utils;
 
 import com.lyw.forum.common.enums.ResultCode;
 import com.lyw.forum.common.exception.ApplicationException;
+import com.lyw.forum.pojo.dataobject.Board;
 import com.lyw.forum.pojo.dataobject.User;
-import com.lyw.forum.pojo.request.UserRequest;
+import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.AppResult;
+import com.lyw.forum.pojo.response.BoardSelectResponse;
+import com.lyw.forum.pojo.response.UserSelectResponse;
 import org.springframework.beans.BeanUtils;
+
+import java.util.List;
 
 public class BeanTransUtils {
 
-    public static User transUser(UserRequest userRequest) {
-        if (userRequest == null){
+    public static User transUser(UserRegisterRequest userRegisterRequest) {
+        if (userRegisterRequest == null){
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
         }
 
         User user = new User();
-        BeanUtils.copyProperties(userRequest, user);
+        BeanUtils.copyProperties(userRegisterRequest, user);
         return user;
     }
+
+    public static UserSelectResponse transUser(User user) {
+        if (user == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        UserSelectResponse userSelectResponse = new UserSelectResponse();
+        BeanUtils.copyProperties(user, userSelectResponse);
+
+        return userSelectResponse;
+    }
+
+    public static List<BoardSelectResponse> transBoard(List<Board> boards) {
+        if (boards == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        return boards.stream().map(board -> {
+            BoardSelectResponse boardSelectResponse = new BoardSelectResponse();
+            BeanUtils.copyProperties(board, boardSelectResponse);
+            return boardSelectResponse;
+        }).toList();
+
+    }
+
+
+
 }

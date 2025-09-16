@@ -310,7 +310,54 @@
     //========================= 获取用户信息 =======================
     // 成功后，手动设置用户信息
     // $('#index_nav_avatar').css('background-image', 'url(' + user.avatarUrl + ')');
+
     $.ajax({
+      type: "get",
+      url: "/user/select",
+      data: {
+        id: localStorage.getItem("id")
+      },
+
+      success: function (result) {
+        //判断状态码
+        if (result.code == 0) {
+          //设置页面上的用户信息
+          let user = result.data;
+
+          //判断用户头像是否有效
+          if (!user.avatarUrl) {
+            //设置默认头像地址
+            user.avatarUrl = avatarUrl;
+          }
+
+          //设置页面上的头像
+          $('#index_nav_avatar').css('background-image', 'url(' + user.avatarUrl + ')');
+
+          //用户昵称
+          $('#index_nav_nickname').text(user.nickname);
+
+          //设置用户组
+          let subName = user.isAdmin == 1 ? "管理员" : "普通用户";
+          $('#index_nav_name_sub').html(subName);
+
+        } else {
+          //提示信息
+          $.toast({
+            heading: "警告",
+            text: result.message,
+            icon: "warning",
+          });
+        }
+      },
+
+      error: function () {
+        //提示信息
+        $.toast({
+            heading: "错误",
+            text: "访问出现问题, 请与管理员联系",
+            icon: "error",
+        });
+      },
 
     });
 
@@ -391,9 +438,9 @@
     // ============================ 处理退出登录点击事件 ===========================
     // 成功后，跳转到sign-in.html
     $('#index_user_logout').click(function () {
-      $.ajax({
-        
-      });
+      localStorage.removeItem("token");
+      localStorage.removeItem("id");
+      location.href = "/sign-in.html";
     });
 
     // ============ 发送站内信 ==============

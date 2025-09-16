@@ -28,3 +28,7 @@ mybatis:
 logging:
   file:
     name: log/forum.log #日志持久化路径
+
+forum:
+  login:
+    url: sign-in.html #拦截跳转登录页面

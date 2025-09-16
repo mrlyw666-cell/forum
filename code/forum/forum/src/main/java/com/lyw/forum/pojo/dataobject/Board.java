@@ -11,7 +11,7 @@ import java.util.Date;
 @TableName("t_board")
 public class Board {
     @TableId(type = IdType.AUTO)
-    private Long id;
+    private Integer id;
     private String name;
     private Integer articleCount;
     private Integer sort;

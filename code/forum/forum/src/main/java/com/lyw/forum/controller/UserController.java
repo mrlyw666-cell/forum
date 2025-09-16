@@ -1,11 +1,16 @@
 package com.lyw.forum.controller;
 
 import com.lyw.forum.common.enums.ResultCode;
-import com.lyw.forum.pojo.request.UserRequest;
+import com.lyw.forum.pojo.request.UserLoginRequest;
+import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.AppResult;
+import com.lyw.forum.pojo.response.UserLoginResponse;
+import com.lyw.forum.pojo.response.UserSelectResponse;
 import com.lyw.forum.service.IUserService;
 import jakarta.annotation.Resource;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,9 +25,9 @@ public class UserController {
     private IUserService UserServiceImpl;
 
     @RequestMapping("/register")
-    public AppResult register(@RequestBody @Validated UserRequest userRequest) {
+    public AppResult register(@RequestBody @Validated UserRegisterRequest userRegisterRequest) {
         //校验两次密码是否输入的相同
-        if (!userRequest.getPassword().equals(userRequest.getRepeatPassword())) {
+        if (!userRegisterRequest.getPassword().equals(userRegisterRequest.getRepeatPassword())) {
             //打印日志
             log.error(ResultCode.FAILED_TWO_PWD_NOT_SAME.toString());
             //返回错误信息
@@ -30,8 +35,39 @@ public class UserController {
         }
 
         //调用业务逻辑
-        UserServiceImpl.createNormalUser(userRequest);
+        UserServiceImpl.createNormalUser(userRegisterRequest);
 
         return AppResult.success();
+    }
+
+    @RequestMapping("/login")
+    public AppResult login(@RequestBody @Validated UserLoginRequest userLoginRequest) {
+        //1.非空校验
+        if (userLoginRequest == null || !StringUtils.hasLength(userLoginRequest.getUsername()) || !StringUtils.hasLength(userLoginRequest.getPassword())) {
+            //打印日志
+            log.error("用户名或密码不能为空");
+            //返回错误信息
+            return AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE);
+        }
+
+        //2.调用service中的登录方法, 返回UserLoginResponse对象
+        UserLoginResponse login = UserServiceImpl.login(userLoginRequest);
+
+        //3.返回结果
+        return AppResult.success(login);
+    }
+
+    @RequestMapping("/select")
+    public AppResult getUserInfo(@NotNull(message = "用户id不能为空") Integer id) {
+        //根据id查询用户信息
+        UserSelectResponse userSelectResponse = UserServiceImpl.selectById(id);
+
+        //判断用户信息是否为空
+        if (userSelectResponse == null) {
+            return AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+
+        //返回结果
+        return AppResult.success(userSelectResponse);
     }
 }

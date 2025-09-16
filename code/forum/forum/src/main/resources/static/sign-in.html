@@ -116,7 +116,37 @@
         
         // 发送AJAX请求，成功后跳转到index.html
         $.ajax({
-          
+          type: "post",
+          url: "user/login",
+          contentType: "application/json",
+          data: JSON.stringify({
+              username: usernameEl.val(),
+              password: passwordEl.val()
+          }),
+
+          success: function (result) {
+            if (result.code == 0) {
+              //存储token
+              localStorage.setItem("token", result.data.token);
+              localStorage.setItem("id", result.data.userId);
+              location.assign("/index.html");
+            } else {
+              $.toast({
+                heading: '警告',
+                text: result.message,
+                icon: 'warning',
+              });
+            }
+          },
+
+          error: function (result) {
+            $.toast({
+              heading: '错误',
+              text: '访问出现问题, 请与管理员联系',
+              icon: 'error',
+            });
+          }
+
         });
       });
 

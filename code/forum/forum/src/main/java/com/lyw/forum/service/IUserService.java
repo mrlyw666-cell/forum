@@ -1,11 +1,25 @@
 package com.lyw.forum.service;
 
-import com.lyw.forum.pojo.request.UserRequest;
+import com.lyw.forum.pojo.request.UserLoginRequest;
+import com.lyw.forum.pojo.request.UserRegisterRequest;
+import com.lyw.forum.pojo.response.UserLoginResponse;
+import com.lyw.forum.pojo.response.UserSelectResponse;
 
 public interface IUserService {
 
     /**
      * 创建一个普通用户
      */
-    void createNormalUser(UserRequest userRequest);
+    void createNormalUser(UserRegisterRequest userRegisterRequest);
+
+    /**
+     * 处理用户登录
+     * @return 登录信息
+     */
+    UserLoginResponse login(UserLoginRequest userLoginRequest);
+
+    /**
+     * 根据Id获取用户信息
+     */
+    UserSelectResponse selectById(Integer id);
 }

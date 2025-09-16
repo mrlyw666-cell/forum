@@ -4,12 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.lyw.forum.common.enums.ResultCode;
 import com.lyw.forum.common.exception.ApplicationException;
 import com.lyw.forum.common.utils.BeanTransUtils;
+import com.lyw.forum.common.utils.JWTUtils;
 import com.lyw.forum.common.utils.MD5Utils;
 import com.lyw.forum.common.utils.UUIDUtil;
 import com.lyw.forum.mapper.UserMapper;
 import com.lyw.forum.pojo.dataobject.User;
-import com.lyw.forum.pojo.request.UserRequest;
+import com.lyw.forum.pojo.request.UserLoginRequest;
+import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.AppResult;
+import com.lyw.forum.pojo.response.UserLoginResponse;
+import com.lyw.forum.pojo.response.UserSelectResponse;
 import com.lyw.forum.service.IUserService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -26,9 +32,9 @@ public class UserServiceImpl implements IUserService {
     private UserMapper userMapper;
 
     @Override
-    public void createNormalUser(UserRequest userRequest) {
+    public void createNormalUser(UserRegisterRequest userRegisterRequest) {
         //1.非空校验
-        if (userRequest == null || !StringUtils.hasLength(userRequest.getUsername())) {
+        if (userRegisterRequest == null || !StringUtils.hasLength(userRegisterRequest.getUsername())) {
             //打印日志
             log.error("用户名不能为空");
             //抛出异常
@@ -37,7 +43,8 @@ public class UserServiceImpl implements IUserService {
 
         //2.按照用户名查询用户信息
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(User::getUsername, userRequest.getUsername());
+        queryWrapper.lambda().eq(User::getUsername, userRegisterRequest.getUsername()).eq(User::getState, 0)
+                            .eq(User::getDeleteState, 1);
         User existUser = userMapper.selectOne(queryWrapper);
 
         //2.1 判断用户是否存在
@@ -49,7 +56,7 @@ public class UserServiceImpl implements IUserService {
         }
 
         //3.新增用户, 设置默认值(减少数据库的压力)
-        User user = BeanTransUtils.transUser(userRequest);
+        User user = BeanTransUtils.transUser(userRegisterRequest);
         user.setGender((byte) 2);
         user.setArticleCount(0);
         user.setIsAdmin((byte) 0);
@@ -83,6 +90,55 @@ public class UserServiceImpl implements IUserService {
         //打印日志
         log.info("用户创建成功, username: " + user.getUsername());
 
+    }
+
+    @Override
+    public UserLoginResponse login(UserLoginRequest userLoginRequest) {
+        //1.按照用户名查询信息
+        QueryWrapper<User> queryWrapper = new QueryWrapper();
+        queryWrapper.lambda().eq(User::getUsername, userLoginRequest.getUsername()).eq(User::getState, 0)
+                .eq(User::getDeleteState, 0);
+
+        User user = userMapper.selectOne(queryWrapper);
+
+        //2.对查询结果进行非空校验
+        if (user == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_LOGIN.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_LOGIN));
+        }
+
+        //3.对密码进行校验
+        String encryptPassword = MD5Utils.md5Salt(userLoginRequest.getPassword(), user.getSalt());
+
+        if (!encryptPassword.equals(user.getPassword())) {
+            //打印日志
+            log.error(ResultCode.FAILED_LOGIN.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_LOGIN));
+        }
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("id",user.getId());
+        map.put("name", user.getUsername());
+        String token = JWTUtils.genToken(map);
+
+        //登录成功, 但会用户信息
+        log.info("登录成功, username: " + user.getUsername());
+        return new UserLoginResponse(user.getId(), token);
+    }
+
+    @Override
+    public UserSelectResponse selectById(Integer id) {
+        //查询数据库 获取用户信息
+        User user = userMapper.selectById(id);
+
+        //转化
+        UserSelectResponse userSelectResponse = BeanTransUtils.transUser(user);
+
+        //返回结果
+        return userSelectResponse;
     }
 
 }
