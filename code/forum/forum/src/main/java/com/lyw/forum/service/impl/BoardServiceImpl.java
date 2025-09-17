@@ -2,16 +2,21 @@ package com.lyw.forum.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lyw.forum.common.enums.ResultCode;
+import com.lyw.forum.common.exception.ApplicationException;
 import com.lyw.forum.common.utils.BeanTransUtils;
 import com.lyw.forum.mapper.BoardMapper;
 import com.lyw.forum.pojo.dataobject.Board;
+import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
 import com.lyw.forum.service.IBoardService;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class BoardServiceImpl implements IBoardService {
 
@@ -33,5 +38,36 @@ public class BoardServiceImpl implements IBoardService {
         List<BoardSelectResponse> boardResponses = BeanTransUtils.transBoard(boards);
 
         return boardResponses;
+    }
+
+    @Override
+    public void addOneArticleCountById(Integer id) {
+        //查询对应的板块
+        Board board = boardMapper.selectById(id);
+
+        //判断
+        if (board == null) {
+            //打印日志
+            log.error(ResultCode.ERROR_IS_NULL.toString() + ", board id = " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_IS_NULL));
+        }
+
+        //更新板块的帖子数量
+        Board boardUpdate = new Board();
+        boardUpdate.setId(id);
+        boardUpdate.setArticleCount(board.getArticleCount() + 1);
+
+        //更新数据库
+        int row = boardMapper.updateById(boardUpdate);
+        if (row != 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_BOARD_ARTICLE_COUNT.toString() + ", 受影响的行数不等于1");
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_BOARD_ARTICLE_COUNT));
+        }
+
+        //打印日志
+        log.info("更新板块帖子数量成功, board id = " + id);
     }
 }

@@ -22,4 +22,11 @@ public interface IUserService {
      * 根据Id获取用户信息
      */
     UserSelectResponse selectById(Integer id);
+
+    /**
+     * 更新用户文章数
+     * @param id 用户id
+     */
+    void addOneArticleCountById(Integer id);
+
 }

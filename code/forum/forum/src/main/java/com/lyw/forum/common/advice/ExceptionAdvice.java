@@ -5,6 +5,7 @@ import com.lyw.forum.common.exception.ApplicationException;
 import com.lyw.forum.pojo.response.AppResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -45,5 +46,13 @@ public class ExceptionAdvice {
 
         //返回具体的错误信息
         return AppResult.fail(e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public AppResult exceptionHandler(MethodArgumentNotValidException exception) {
+        String msg = exception.getBindingResult().getFieldError().getDefaultMessage();
+        log.error("发生异常, e: {}", exception.getMessage());
+
+        return AppResult.fail(msg);
     }
 }

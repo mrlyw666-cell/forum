@@ -12,4 +12,10 @@ public interface IBoardService {
      * @return
      */
     List<BoardSelectResponse> selectByNum(Integer num);
+
+    /**
+     * 更新板块中帖子的数量
+     * @param id 板块id
+     */
+    void addOneArticleCountById(Integer id);
 }

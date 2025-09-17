@@ -141,4 +141,35 @@ public class UserServiceImpl implements IUserService {
         return userSelectResponse;
     }
 
+    @Override
+    public void addOneArticleCountById(Integer id) {
+        //查询对应的板块
+        User user = userMapper.selectById(id);
+
+        //判断
+        if (user == null) {
+            //打印日志
+            log.error(ResultCode.ERROR_IS_NULL.toString() + ", user id = " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_IS_NULL));
+        }
+
+        //更新用户的发帖子数量
+        User userUpdate = new User();
+        userUpdate.setId(id);
+        userUpdate.setArticleCount(user.getArticleCount() + 1);
+
+        //更新数据库
+        int row = userMapper.updateById(userUpdate);
+        if (row != 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_ARTICLE_COUNT.toString() + ", 受影响的行数不等于1");
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_ARTICLE_COUNT));
+        }
+
+        //打印日志
+        log.info("更新用户发帖数量成功, user id = " + id);
+    }
+
 }
