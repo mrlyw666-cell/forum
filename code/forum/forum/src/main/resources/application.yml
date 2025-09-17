@@ -32,3 +32,5 @@ logging:
 forum:
   login:
     url: sign-in.html #拦截跳转登录页面
+  index:
+    board-num: 9 #首页显示的版块数

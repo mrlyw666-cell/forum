@@ -12,7 +12,6 @@ function changeNavActive (boardItem) {
       let activeLiEl = $('#topBoardList>.active');
       activeLiEl.removeClass('active');
       boardItem.addClass('active');
-      console.log('修改');
       // 请求版块中的帖子
       buildArticleList();
     }
@@ -29,17 +28,13 @@ function removeNavActive () {
 
 //======================= 处理导航栏点击并获取帖子列表 ======================
 function buildArticleList (){
-  console.log('发送请求查询帖子列表');
   $('#bit-forum-content').load('article_list.html');
 }
 
 // 设置站内信接收用户信息
 function setMessageReceiveUserInfo (userId, nickname) {
-  console.log('userId = ' + userId);
-  console.log('nickname = ' + nickname);
   $('#index_message_receive_user_id').val(userId);
   $('#index_message_receive_user_name').html('发送给: <strong>' + nickname + '</strong>');
-  console.log('value = ' + $('#index_message_receive_user_id').val());
 }
 
 $(document).ajaxSend(function(event,xhr,options){
