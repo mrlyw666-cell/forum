@@ -8,9 +8,11 @@ import com.lyw.forum.pojo.dataobject.Board;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
 import com.lyw.forum.service.IBoardService;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class BoardServiceImpl implements IBoardService {
 
     @Resource
@@ -26,8 +28,10 @@ public class BoardServiceImpl implements IBoardService {
                 .orderByAsc(Board::getSort);
 
         Page<Board> page = new Page<>(1, num);
-        boardMapper.selectPage(page, queryWrapper);
+        List<Board> boards = boardMapper.selectPage(page, queryWrapper).getRecords();
 
-        List<BoardSelectResponse> boards = BeanTransUtils.transBoard();
+        List<BoardSelectResponse> boardResponses = BeanTransUtils.transBoard(boards);
+
+        return boardResponses;
     }
 }
