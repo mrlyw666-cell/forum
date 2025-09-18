@@ -1,4 +1,4 @@
-package com.lyw.forum.pojo.request.impl;
+package com.lyw.forum.service.impl;
 
 import com.lyw.forum.common.utils.MD5Utils;
 import com.lyw.forum.common.utils.UUIDUtil;
@@ -7,6 +7,7 @@ import com.lyw.forum.service.IUserService;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @SpringBootTest
@@ -36,5 +37,10 @@ class UserServiceImplTest {
 
     }
 
-
+    @Test
+    @Transactional
+    void addOneArticleCountById() {
+        userService.addOneArticleCountById(1);
+        System.out.println("更新成功");
+    }
 }

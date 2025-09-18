@@ -11,9 +11,9 @@ import java.util.Date;
 @TableName("t_article")
 public class Article {
     @TableId(type = IdType.AUTO)
-    private Long id;
-    private Long boardId;
-    private Long userId;
+    private Integer id;
+    private Integer boardId;
+    private Integer userId;
     private String title;
     private Integer visitCount;
     private Integer replyCount;
