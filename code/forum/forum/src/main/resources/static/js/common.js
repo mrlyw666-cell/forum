@@ -39,4 +39,5 @@ function setMessageReceiveUserInfo (userId, nickname) {
 
 $(document).ajaxSend(function(event,xhr,options){
     xhr.setRequestHeader("user_token", localStorage.getItem("token"));
+    xhr.setRequestHeader("id", localStorage.getItem("id"));
 });

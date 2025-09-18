@@ -70,4 +70,22 @@ public class BoardServiceImpl implements IBoardService {
         //打印日志
         log.info("更新板块帖子数量成功, board id = " + id);
     }
+
+    @Override
+    public BoardSelectResponse selectById(Integer boardId) {
+
+        Board board = null;
+        try {
+            //查询数据库
+            board = boardMapper.selectById(boardId);
+        } catch (Exception e) {
+            log.error(ResultCode.ERROR_SERVICES.toString() + ", board id = " + boardId);
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        //转化
+        BoardSelectResponse boardSelectResponse = BeanTransUtils.transToBoardSelectResponse(board);
+
+        return boardSelectResponse;
+    }
 }

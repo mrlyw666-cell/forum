@@ -18,4 +18,11 @@ public interface IBoardService {
      * @param id 板块id
      */
     void addOneArticleCountById(Integer id);
+
+    /**
+     * 查询板块
+     * @param boardId 板块id
+     */
+    BoardSelectResponse selectById(Integer boardId);
+
 }

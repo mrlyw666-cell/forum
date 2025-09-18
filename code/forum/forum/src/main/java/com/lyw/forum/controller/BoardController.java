@@ -12,6 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @author lyw
+ */
+
 @Slf4j
 @RestController
 @RequestMapping("/board")

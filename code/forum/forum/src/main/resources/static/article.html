@@ -58,6 +58,7 @@
   </div>
 </div>
 
+<script src="./js/common.js"></script>
 <!-- 初始化编辑器 -->
 <script type="text/javascript">
   $(function () {
@@ -118,7 +119,45 @@
       // 提交, 成功后调用changeNavActive($('#nav_board_index'));回到首页并加载帖子列表
       // contentType: 'application/x-www-form-urlencoded'
       $.ajax({
-        
+        type: "post",
+        url: "article/create",
+        contentType: 'application/json',
+        data: JSON.stringify({
+          boardId: boardIdEl.val(),
+          title: titleEl.val(),
+          content: contentEl.val()
+        }),
+
+        success: function (result) {
+          if (result.code == 0) {
+            //提示信息
+            $.toast({
+              heading: "成功",
+              text: "发帖成功",
+              icon: "success",
+            });
+            //发布成功
+            changeNavActive($('#nav_board_index'));
+          } else {
+            //提示信息
+            $.toast({
+              heading: "警告",
+              text: result.message,
+              icon: "warning",
+            });
+          }
+
+        },
+
+        error: function () {
+          //提示信息
+          $.toast({
+            heading: "错误",
+            text: "访问出现问题, 请与管理员联系",
+            icon: "error",
+          });
+        }
+
       });
     });
   });

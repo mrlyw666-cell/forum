@@ -62,4 +62,15 @@ public class BeanTransUtils {
         return article;
     }
 
+    public static BoardSelectResponse transToBoardSelectResponse(Board board) {
+        if (board == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        BoardSelectResponse boardSelectResponse = new BoardSelectResponse();
+        BeanUtils.copyProperties(board, boardSelectResponse);
+
+        return boardSelectResponse;
+    }
+
 }
