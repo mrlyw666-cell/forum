@@ -3,6 +3,7 @@ package com.lyw.forum.pojo.dataobject;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.lyw.forum.pojo.response.BoardSelectResponse;
 import com.lyw.forum.pojo.response.UserSelectResponse;
 import lombok.Data;
 
@@ -25,5 +26,6 @@ public class Article {
     private Date updateTime;
     private String content;
     private UserSelectResponse user;
+    private BoardSelectResponse board;
 
 }

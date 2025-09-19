@@ -38,18 +38,6 @@ public interface ArticleMapper extends BaseMapper<Article> {
             "LIMIT 100"
     })
     @Results({
-            // 文章主表字段映射
-            @Result(property = "id", column = "id"),
-            @Result(property = "boardId", column = "board_id"),
-            @Result(property = "userId", column = "user_id"),
-            @Result(property = "title", column = "title"),
-            @Result(property = "visitCount", column = "visit_count"),
-            @Result(property = "replyCount", column = "reply_count"),
-            @Result(property = "likeCount", column = "like_count"),
-            @Result(property = "state", column = "state"),
-            @Result(property = "createTime", column = "create_time"),
-            @Result(property = "updateTime", column = "update_time"),
-
             // 用户对象字段映射 (使用完整路径)
             @Result(property = "user.id", column = "u_id"),
             @Result(property = "user.avatarUrl", column = "u_avatar_url"),
@@ -57,4 +45,88 @@ public interface ArticleMapper extends BaseMapper<Article> {
     })
     List<Article> selectAll();
 
+
+    /**
+     * 根据板块id查询所有帖子 不包含content
+     * @param id 板块id
+     * @return
+     */
+    @Select({
+            "SELECT",
+            "    u.id AS u_id,",
+            "    u.avatar_url AS u_avatar_url,",
+            "    u.nickname AS u_nickname,",
+            "    a.id,",
+            "    a.board_id,",
+            "    a.user_id,",
+            "    a.title,",
+            "    a.visit_count,",
+            "    a.reply_count,",
+            "    a.like_count,",
+            "    a.state,",
+            "    a.create_time,",
+            "    a.update_time",
+            "FROM t_article a, t_user u",
+            "WHERE a.user_id = u.id",
+            "    AND a.delete_state = 0",
+            "    AND a.board_id = #{id}",
+            "ORDER BY a.create_time DESC",
+            "LIMIT 100"
+    })
+    @Results({
+            // 用户对象字段映射 (使用完整路径)
+            @Result(property = "user.id", column = "u_id"),
+            @Result(property = "user.avatarUrl", column = "u_avatar_url"),
+            @Result(property = "user.nickname", column = "u_nickname")
+    })
+    List<Article> selectAllByBoardId(Integer id);
+
+    /**
+     * 查询帖子详情
+     * @param id 帖子id
+     * @return 帖子详情
+     */
+    @Select({
+            "SELECT",
+            "    u.id AS u_id,",
+            "    u.avatar_url AS u_avatar_url,",
+            "    u.nickname AS u_nickname,",
+            "    u.gender AS u_gender,",
+            "    u.is_admin AS u_is_admin,",
+            "    u.state AS u_state,",
+            "    b.id AS b_id,",
+            "    b.name AS b_name,",
+            "    b.state AS b_state,",
+            "    a.id,",
+            "    a.board_id,",
+            "    a.user_id,",
+            "    a.title,",
+            "    a.content,",
+            "    a.visit_count,",
+            "    a.reply_count,",
+            "    a.like_count,",
+            "    a.state,",
+            "    a.create_time,",
+            "    a.update_time",
+            "FROM t_article a, t_user u, t_board b",
+            "WHERE a.user_id = u.id",
+            "    AND a.board_id = b.id",
+            "    AND a.delete_state = 0",
+            "    AND a.id = #{id}",
+    })
+    @Results({
+            // 用户对象字段映射 (使用完整路径)
+            @Result(property = "user.id", column = "u_id"),
+            @Result(property = "user.avatarUrl", column = "u_avatar_url"),
+            @Result(property = "user.nickname", column = "u_nickname"),
+            @Result(property = "user.gender", column = "u_gender"),
+            @Result(property = "user.isAdmin", column = "u_is_admin"),
+            @Result(property = "user.state", column = "u_state"),
+
+            // 板块对象字段映射 (使用完整路径)
+            @Result(property = "board.id", column = "b_id"),
+            @Result(property = "board.name", column = "b_name"),
+            @Result(property = "board.state", column = "b_state"),
+    })
+    Article selectDetailById(Integer id);
 }

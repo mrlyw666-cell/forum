@@ -21,6 +21,10 @@ public enum ResultCode {
     //版块相关
     FAILED_BOARD_ARTICLE_COUNT(1201, "更新板块帖子数量失败"),
     FAILED_BOARD_BANNED(1202, "版块状况异常"),
+    FAILED_BOARD_NOT_EXISTS(1203, "版块不存在"),
+
+    //帖子相关
+    FAILED_ARTICLE_NOT_EXISTS(1301, "帖子不存在"),
 
     //服务相关
     ERROR_SERVICES(2000, "服务异常"),

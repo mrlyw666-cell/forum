@@ -42,4 +42,16 @@ class ArticleServiceImplTest {
         //转换成json并且打印
         System.out.println(objectMapper.writeValueAsString(articleSelectResponses));
     }
+
+    @Test
+    void selectAllByBoardId() throws JsonProcessingException {
+        List<ArticleSelectResponse> articleSelectResponses = articleService.selectAllByBoardId(2);
+        System.out.println(objectMapper.writeValueAsString(articleSelectResponses));
+    }
+
+    @Test
+    void selectDetailById() throws JsonProcessingException {
+        ArticleSelectResponse articleSelectResponse = articleService.selectDetailById(1);
+        System.out.println(objectMapper.writeValueAsString(articleSelectResponse));
+    }
 }

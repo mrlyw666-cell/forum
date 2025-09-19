@@ -85,4 +85,15 @@ public class BeanTransUtils {
             return articleSelectResponse;
         }).toList();
     }
+
+    public static ArticleSelectResponse transArticle(Article articles) {
+        if (articles == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        ArticleSelectResponse articleSelectResponse = new ArticleSelectResponse();
+        BeanUtils.copyProperties(articles, articleSelectResponse);
+
+        return articleSelectResponse;
+    }
 }

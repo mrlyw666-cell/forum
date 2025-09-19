@@ -13,4 +13,5 @@ public class UserSelectResponse {
     private String avatarUrl;
     private Byte isAdmin;
     private Byte state;
+
 }

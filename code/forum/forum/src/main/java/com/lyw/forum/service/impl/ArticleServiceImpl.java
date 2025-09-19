@@ -9,6 +9,7 @@ import com.lyw.forum.pojo.dataobject.Article;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
 import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.ArticleSelectResponse;
+import com.lyw.forum.pojo.response.BoardSelectResponse;
 import com.lyw.forum.service.IArticleService;
 import com.lyw.forum.service.IBoardService;
 import com.lyw.forum.service.IUserService;
@@ -81,6 +82,64 @@ public class ArticleServiceImpl implements IArticleService {
         //返回结果
         return articleSelectResponses;
 
+    }
+
+    @Override
+    public List<ArticleSelectResponse> selectAllByBoardId(Integer BoardId) {
+        //判断板块是否存在
+        BoardSelectResponse boardSelectResponse = boardService.selectById(BoardId);
+        if (boardSelectResponse == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_BOARD_NOT_EXISTS.toString() + ", boardId: " + BoardId);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_BOARD_NOT_EXISTS));
+        }
+
+        //调用mapper查询结果
+        List<Article> articles = articleMapper.selectAllByBoardId(BoardId);
+
+        //转换结果
+        List<ArticleSelectResponse> articleSelectResponses = BeanTransUtils.transArticle(articles);
+
+        //返回结果
+        return articleSelectResponses;
+
+    }
+
+    @Override
+    public ArticleSelectResponse selectDetailById(Integer id) {
+        //调用mapper查询结果
+        Article article = articleMapper.selectDetailById(id);
+
+        //判断结果是否为空
+        if (article == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+
+        //更新帖子的访问次数
+        Article articleUpdate = new Article();
+        articleUpdate.setId(article.getId());
+        articleUpdate.setVisitCount(article.getVisitCount() + 1);
+
+        //调用mapper更新结果
+        int result = articleMapper.updateById(articleUpdate);
+        if (result != 1) {
+            //打印日志
+            log.error(ResultCode.ERROR_SERVICES.toString() + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        //转换
+        ArticleSelectResponse articleSelectResponse = BeanTransUtils.transArticle(article);
+
+        //更新返回对象的访问次数
+        articleSelectResponse.setVisitCount(article.getVisitCount() + 1);
+
+        return articleSelectResponse;
     }
 
 }

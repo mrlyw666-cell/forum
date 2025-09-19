@@ -11,6 +11,7 @@ import com.lyw.forum.service.IBoardService;
 import com.lyw.forum.service.IUserService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
@@ -92,9 +93,18 @@ public class ArticleController {
      */
     @RequestMapping("/getAllByBoardId")
     public AppResult<List<ArticleSelectResponse>> getAllByBoardId(@RequestParam(value = "boardId", required = false) Integer boardId) {
-        //查询所有
-        List<ArticleSelectResponse> articleSelectResponses = articleService.selectAll();
+        //定义返回集合
+        List<ArticleSelectResponse> articleSelectResponses;
 
+        if (boardId == null) {
+            //查询所有
+            articleSelectResponses = articleService.selectAll();
+        } else {
+            //查询指定板块
+            articleSelectResponses = articleService.selectAllByBoardId(boardId);
+        }
+
+        //判断结果是否为空
         if (articleSelectResponses == null) {
             //如果为空, 就创建空集合
             articleSelectResponses = List.of();
@@ -103,5 +113,27 @@ public class ArticleController {
         //响应结果
         return AppResult.success(articleSelectResponses);
 
+    }
+
+    /**
+     * 获取帖子详情
+     * @param id 帖子id
+     * @return
+     */
+    @RequestMapping("/getDetailById")
+    public AppResult<ArticleSelectResponse> getDetailById(@NotNull(message = "帖子id不能为空") Integer id) {
+        //调用service 获取帖子详情
+        ArticleSelectResponse articleSelectResponse = articleService.selectDetailById(id);
+
+        //判断结果是否为空
+        if (articleSelectResponse == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString());
+            //返回响应
+            return AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS);
+        }
+
+        //返回结果
+        return AppResult.success(articleSelectResponse);
     }
 }

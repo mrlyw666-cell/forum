@@ -17,4 +17,17 @@ public interface IArticleService {
      */
     List<ArticleSelectResponse> selectAll();
 
+    /**
+     * 根据板块id查询所有帖子 不包含content
+     * @param id 板块id
+     * @return
+     */
+    List<ArticleSelectResponse> selectAllByBoardId(Integer id);
+
+    /**
+     * 查询帖子详情
+     * @param id 帖子id
+     * @return 帖子详情
+     */
+    ArticleSelectResponse selectDetailById(Integer id);
 }
