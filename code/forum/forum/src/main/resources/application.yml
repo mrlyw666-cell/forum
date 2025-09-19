@@ -10,8 +10,8 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   mvc:
-    pathmatch:
-      matching-strategy: ANT_PATH_MATCHER #Springfox-Swagger兼容性配置
+    jackson:
+      date-format: yyyy-MM-dd HH:mm:ss #日期格式化 json序列化时使用
 
 server:
   port: 9999

@@ -8,12 +8,15 @@ import com.lyw.forum.mapper.ArticleMapper;
 import com.lyw.forum.pojo.dataobject.Article;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
 import com.lyw.forum.pojo.response.AppResult;
+import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.service.IArticleService;
 import com.lyw.forum.service.IBoardService;
 import com.lyw.forum.service.IUserService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Slf4j
 @Service
@@ -64,6 +67,20 @@ public class ArticleServiceImpl implements IArticleService {
         // 打印日志
         log.info(ResultCode.SUCCESS.toString() + ", user id = " + article.getUserId()
                 + ", board id = " + article.getBoardId() + ", article id = "+article.getId() + "发帖成功");
+    }
+
+    @Override
+    public List<ArticleSelectResponse> selectAll() {
+
+        //调用mapper查询结果
+        List<Article> articles = articleMapper.selectAll();
+
+        //转换结果
+        List<ArticleSelectResponse> articleSelectResponses = BeanTransUtils.transArticle(articles);
+
+        //返回结果
+        return articleSelectResponses;
+
     }
 
 }

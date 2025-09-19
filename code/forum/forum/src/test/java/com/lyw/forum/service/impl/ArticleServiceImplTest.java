@@ -1,19 +1,25 @@
 package com.lyw.forum.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
+import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.service.IArticleService;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
 
 @SpringBootTest
 class ArticleServiceImplTest {
 
     @Resource
     private IArticleService articleService;
+
+    @Resource
+    private ObjectMapper objectMapper;
 
     @Test
     @Transactional
@@ -26,5 +32,14 @@ class ArticleServiceImplTest {
         articleService.creat(articleCreateRequest);
 
         System.out.println("发帖成功");
+    }
+
+    @Test
+    void selectAll() throws JsonProcessingException {
+        //调用service查询结果
+        List<ArticleSelectResponse> articleSelectResponses = articleService.selectAll();
+
+        //转换成json并且打印
+        System.out.println(objectMapper.writeValueAsString(articleSelectResponses));
     }
 }

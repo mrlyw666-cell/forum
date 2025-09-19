@@ -3,6 +3,7 @@ package com.lyw.forum.controller;
 import com.lyw.forum.common.enums.ResultCode;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
 import com.lyw.forum.pojo.response.AppResult;
+import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
 import com.lyw.forum.pojo.response.UserSelectResponse;
 import com.lyw.forum.service.IArticleService;
@@ -15,7 +16,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @author lyw
@@ -79,6 +83,25 @@ public class ArticleController {
 
         //返回结果
         return AppResult.success();
+
+    }
+
+    /**
+     * 查询所有帖子
+     * @return
+     */
+    @RequestMapping("/getAllByBoardId")
+    public AppResult<List<ArticleSelectResponse>> getAllByBoardId(@RequestParam(value = "boardId", required = false) Integer boardId) {
+        //查询所有
+        List<ArticleSelectResponse> articleSelectResponses = articleService.selectAll();
+
+        if (articleSelectResponses == null) {
+            //如果为空, 就创建空集合
+            articleSelectResponses = List.of();
+        }
+
+        //响应结果
+        return AppResult.success(articleSelectResponses);
 
     }
 }

@@ -9,6 +9,7 @@ import com.lyw.forum.pojo.dataobject.User;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.AppResult;
+import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
 import com.lyw.forum.pojo.response.UserSelectResponse;
 import org.springframework.beans.BeanUtils;
@@ -73,4 +74,15 @@ public class BeanTransUtils {
         return boardSelectResponse;
     }
 
+    public static List<ArticleSelectResponse> transArticle(List<Article> articles) {
+        if (articles == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        return articles.stream().map(article -> {
+            ArticleSelectResponse articleSelectResponse = new ArticleSelectResponse();
+            BeanUtils.copyProperties(article, articleSelectResponse);
+            return articleSelectResponse;
+        }).toList();
+    }
 }

@@ -93,7 +93,31 @@
     // ========================= 获取帖子列表 =======================
     // 成功后，调用listBuildArticleList()方法，构建帖子列表
     $.ajax({
-      
+      type: 'get',
+      url: "article/getAllByBoardId",
+
+      success: function (result) {
+        if (result.code == 0) {
+          //成功
+          listBuildArticleList(result.data);
+        } else {
+          //失败
+          $.toast({
+            heading: "警告",
+            text: result.message,
+            icon: "warning",
+          });
+        }
+      },
+
+      error: function () {
+        //提示信息
+        $.toast({
+          heading: "错误",
+          text: "访问出现问题, 请与管理员联系",
+          icon: "error",
+        });
+      }
 
     });
 
