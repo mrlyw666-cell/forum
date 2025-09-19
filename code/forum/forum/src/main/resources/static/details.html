@@ -257,8 +257,31 @@
     // url: '/article/getById?id=' + currentArticle.id,
     // 成功后， 调用initArticleDetails()方法，初始化页面内容
     $.ajax({
-      
+      type: "get",
+      url: "article/getDetailById?id=" + currentArticle.id,
 
+      success: function (result) {
+        if (result.code == 0) {
+          //成功
+          initArticleDetails(result.data);
+        } else {
+          //提示信息
+          $.toast({
+            heading: "警告",
+            text: result.message,
+            icon: "warning",
+          });
+        }
+      },
+
+      error: function () {
+        //提示信息
+        $.toast({
+          heading: "错误",
+          text: "访问出现问题, 请与管理员联系",
+          icon: "error",
+        });
+      },
     });
 
     // ===================== 初始化页面内空 ======================
@@ -291,7 +314,7 @@
       // 让内容以markdown 的形式显示
       editormd.markdownToHTML('details_article_content', { markdown: article.content });
       // 编辑权限通过后台返回的属性值处理
-      if (article.own) {
+      if (article.userId == localStorage.getItem("id")) {
         $('.details-is-own').show();
       }
       // 是否显示站内信按钮
