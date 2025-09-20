@@ -175,7 +175,7 @@ public class ArticleController {
         //判断用户是否是帖子的作者
         if (articleSelectResponse.getUserId() != userSelectResponse.getId()) {
             //返回错误信息
-            return AppResult.fail(ResultCode.FAILED_FORBIDDEN   );
+            return AppResult.fail(ResultCode.FAILED_FORBIDDEN);
         }
 
         //调用 service
@@ -183,6 +183,40 @@ public class ArticleController {
 
         //打印日志
         log.info("修改帖子成功, articleId: " + articleUpdateRequest.getId() + ", userId: " + userSelectResponse.getId());
+
+        //返回结果
+        return AppResult.success();
+    }
+
+    /**
+     * 点赞
+     * @param id 帖子id
+     * @return 响应结果
+     */
+    @RequestMapping("/thumbsUp")
+    public AppResult thumbsUpById(@NotNull(message = "帖子id不能为空") Integer id, HttpServletRequest request) {
+        //获取当前用户信息
+        String userId = request.getHeader("id");
+
+        if (userId == null || !StringUtils.hasLength(userId)) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //返回响应
+            return AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+
+        UserSelectResponse userSelectResponse = userService.selectById(Integer.parseInt(userId));
+
+        //判断用户是否被禁言
+        if (userSelectResponse.getState() == 1) {
+            //用户已禁言 打印日志
+            log.error(ResultCode.FAILED_USER_BANNED.toString());
+            //但会结果
+            return AppResult.fail(ResultCode.FAILED_USER_BANNED);
+        }
+
+        //调用service
+        articleService.thumbsUpById(id);
 
         //返回结果
         return AppResult.success();

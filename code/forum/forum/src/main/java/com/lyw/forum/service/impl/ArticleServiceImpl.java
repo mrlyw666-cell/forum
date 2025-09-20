@@ -207,7 +207,7 @@ public class ArticleServiceImpl implements IArticleService {
 
         //构建要更新的对象
         Article updateArticle = new Article();
-        article.setId(article.getUserId());
+        article.setId(article.getId());
         article.setLikeCount(article.getLikeCount() + 1);
         article.setUpdateTime(new Date());
 
