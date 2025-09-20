@@ -44,4 +44,9 @@ public interface IArticleService {
      */
     ArticleSelectResponse selectById(Integer id);
 
+    /**
+     * 点赞
+     * @param id 帖子id
+     */
+    void thumbsUpById(Integer id);
 }

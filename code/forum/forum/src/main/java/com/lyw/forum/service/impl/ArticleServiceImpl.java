@@ -182,4 +182,51 @@ public class ArticleServiceImpl implements IArticleService {
         return articleSelectResponse;
     }
 
+    /**
+     * 点赞
+     * @param id 帖子id
+     */
+    @Override
+    public void thumbsUpById(Integer id) {
+        //获取帖子详情
+        Article article = articleMapper.selectById(id);
+
+        if (article == null || article.getDeleteState() == 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+
+        if (article.getState() == 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_BANNED.toString() + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_BANNED));
+        }
+
+        //构建要更新的对象
+        Article updateArticle = new Article();
+        article.setId(article.getUserId());
+        article.setLikeCount(article.getLikeCount() + 1);
+        article.setUpdateTime(new Date());
+
+        //调用mapper更新结果
+        int result;
+        try {
+            result = articleMapper.updateById(article);
+        } catch (Exception e) {
+            log.error(ResultCode.ERROR_SERVICES.toString());
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        if (result != 1) {
+            //打印日志
+            log.error(ResultCode.ERROR_SERVICES.toString() + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+    }
+
 }

@@ -72,4 +72,10 @@ class ArticleServiceImplTest {
         ArticleSelectResponse articleSelectResponse = articleService.selectById(1);
         System.out.println(objectMapper.writeValueAsString(articleSelectResponse));
     }
+
+    @Test
+    void thumbsUpById() {
+        articleService.thumbsUpById(1);
+        System.out.println("点赞成功");
+    }
 }
