@@ -12,6 +12,7 @@ public class ArticleSelectResponse {
     private Integer visitCount;
     private Integer replyCount;
     private Integer likeCount;
+    private Byte deleteState;
     private Date createTime;
     private Date updateTime;
     private String content;

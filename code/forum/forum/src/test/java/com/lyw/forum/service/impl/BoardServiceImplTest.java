@@ -22,4 +22,11 @@ class BoardServiceImplTest {
         boardService.addOneArticleCountById(1);
         System.out.println("更新成功");
     }
+
+    @Test
+    @Transactional
+    void subOneArticleCountById() {
+        boardService.subOneArticleCountById(1);
+        System.out.println("更新成功");
+    }
 }

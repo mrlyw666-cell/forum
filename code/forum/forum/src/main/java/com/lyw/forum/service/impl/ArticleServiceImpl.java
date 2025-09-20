@@ -229,4 +229,48 @@ public class ArticleServiceImpl implements IArticleService {
 
     }
 
+    @Override
+    public void deleteById(Integer id) {
+        //根据id查询帖子信息
+        Article article = articleMapper.selectById(id);
+
+        if (article == null || article.getDeleteState() == 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+
+        //构造更新对象
+        Article updateArticle = new Article();
+        updateArticle.setId(id);
+        updateArticle.setDeleteState((byte) 1);
+
+        //调用mapper更新结果
+        int result = 0;
+        try {
+            result = articleMapper.updateById(updateArticle);
+        } catch (Exception e) {
+            //打印日志
+            log.error(ResultCode.ERROR_SERVICES.toString());
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        if (result != 1) {
+            //打印日志
+            log.error(ResultCode.ERROR_SERVICES.toString() + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        //更新板块中的帖子数量
+        boardService.subOneArticleCountById(article.getBoardId());
+
+        //更新用户中的帖子数量
+        userService.subOneArticleCountById(article.getUserId());
+
+        //打印日志
+        log.info("删除帖子成功, ArticleId: " + id + ", userId: " + article.getUserId() + ", boardId: " + article.getBoardId());
+    }
+
 }

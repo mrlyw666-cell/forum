@@ -74,8 +74,15 @@ class ArticleServiceImplTest {
     }
 
     @Test
+    @Transactional
     void thumbsUpById() {
         articleService.thumbsUpById(1);
         System.out.println("点赞成功");
+    }
+
+    @Test
+    void deleteById() {
+        articleService.deleteById(1);
+        System.out.println("删除成功");
     }
 }

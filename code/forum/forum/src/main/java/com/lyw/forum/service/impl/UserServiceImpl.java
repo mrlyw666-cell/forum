@@ -172,4 +172,48 @@ public class UserServiceImpl implements IUserService {
         log.info("更新用户发帖数量成功, user id = " + id);
     }
 
+    @Override
+    public void subOneArticleCountById(Integer id) {
+        //查询用户详情
+        User user = userMapper.selectById(id);
+
+        if (user == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_EXISTS.toString() + ", user id = " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS));
+        }
+
+        //更新用户的发帖数量
+        User userUpdate = new User();
+        userUpdate.setId(id);
+        userUpdate.setArticleCount(user.getArticleCount() - 1);
+        userUpdate.setUpdateTime(new Date());
+
+        //判断减1之后是否小于0
+        if (userUpdate.getArticleCount() < 0) {
+            //如果小于零则设置为0
+            userUpdate.setArticleCount(0);
+        }
+
+        //更新数据库
+        int row = 0;
+        try {
+            row = userMapper.updateById(userUpdate);
+        } catch (Exception e) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_ARTICLE_COUNT.toString() + ", 受影响的行数不等于1");
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_ARTICLE_COUNT));
+        }
+
+        if (row != 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_ARTICLE_COUNT.toString() + ", 受影响的行数不等于1");
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_ARTICLE_COUNT));
+        }
+
+    }
+
 }

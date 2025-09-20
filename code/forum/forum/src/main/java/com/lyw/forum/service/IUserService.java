@@ -29,4 +29,9 @@ public interface IUserService {
      */
     void addOneArticleCountById(Integer id);
 
+    /**
+     * 用户文章数 -1
+     * @param id 用户id
+     */
+    void subOneArticleCountById(Integer id);
 }

@@ -517,8 +517,36 @@
     // url: 'article/delete?id=' + $('#details_article_id').val()
     $('#details_artile_delete').click(function () {
       $.ajax({
-        
+        type: "post",
+        url: "article/delete?id=" + $('#details_article_id').val(),
 
+        success: function (result) {
+          if (result.code == 0) {
+            //成功提示
+            $.toast({
+                heading: '成功',
+                text: '删除成功',
+                icon: 'success',
+            });
+            //跳转到首页帖子列表
+            changeNavActive($('#nav-link-title'));
+          } else {
+            $.toast({
+              heading: '警告',
+              text: result.message,
+              icon: 'warning'
+            });
+          }
+        },
+
+        error: function () {
+          //提示信息
+          $.toast({
+            heading: "错误",
+            text: "访问出现问题, 请与管理员联系",
+            icon: "error",
+          });
+        }
       });
 
     });

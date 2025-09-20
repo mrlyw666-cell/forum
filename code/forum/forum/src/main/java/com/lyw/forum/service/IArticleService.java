@@ -49,4 +49,11 @@ public interface IArticleService {
      * @param id 帖子id
      */
     void thumbsUpById(Integer id);
+
+    /**
+     * 删除帖子
+     * @param id 帖子id
+     */
+    @Transactional //当前方法中的执行过程会被事务所管理
+    void deleteById(Integer id);
 }

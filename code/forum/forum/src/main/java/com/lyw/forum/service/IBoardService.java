@@ -25,4 +25,9 @@ public interface IBoardService {
      */
     BoardSelectResponse selectById(Integer boardId);
 
+    /**
+     * 板块中帖子的数量 -1
+     * @param id 板块id
+     */
+    void subOneArticleCountById(Integer id);
 }

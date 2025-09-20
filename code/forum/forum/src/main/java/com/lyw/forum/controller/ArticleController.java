@@ -211,12 +211,52 @@ public class ArticleController {
         if (userSelectResponse.getState() == 1) {
             //用户已禁言 打印日志
             log.error(ResultCode.FAILED_USER_BANNED.toString());
-            //但会结果
+            //返回结果
             return AppResult.fail(ResultCode.FAILED_USER_BANNED);
         }
 
         //调用service
         articleService.thumbsUpById(id);
+
+        //返回结果
+        return AppResult.success();
+    }
+
+    @RequestMapping("/delete")
+    public AppResult deleteById(@NotNull(message = "帖子id不能为空") Integer id, HttpServletRequest request) {
+        //获取当前用户信息
+        String userId = request.getHeader("id");
+
+        if (userId == null || !StringUtils.hasLength(userId)) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //返回响应
+            return AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+
+        //查询用户信息
+        UserSelectResponse userSelectResponse = userService.selectById(Integer.parseInt(userId));
+
+        //判断用户是否被禁言
+        if (userSelectResponse.getState() == 1) {
+            //用户已禁言 打印日志
+            log.error(ResultCode.FAILED_USER_BANNED.toString());
+            //返回结果
+            return AppResult.fail(ResultCode.FAILED_USER_BANNED);
+        }
+
+        //查询帖子详情
+        ArticleSelectResponse articleSelectResponse = articleService.selectById(id);
+
+        if (articleSelectResponse == null || articleSelectResponse.getDeleteState() == 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString());
+            //返回响应
+            return AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS);
+        }
+
+        //调用service 删除帖子
+        articleService.deleteById(id);
 
         //返回结果
         return AppResult.success();

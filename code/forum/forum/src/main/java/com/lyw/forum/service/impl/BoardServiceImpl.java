@@ -14,6 +14,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 
 @Slf4j
@@ -87,5 +88,48 @@ public class BoardServiceImpl implements IBoardService {
         BoardSelectResponse boardSelectResponse = BeanTransUtils.transToBoardSelectResponse(board);
 
         return boardSelectResponse;
+    }
+
+    @Override
+    public void subOneArticleCountById(Integer id) {
+        //查询板块详情
+        Board board = boardMapper.selectById(id);
+
+        if (board == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_BOARD_NOT_EXISTS.toString() + ", board id = " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_BOARD_NOT_EXISTS));
+        }
+
+        //构造更新对象
+        Board boardUpdate = new Board();
+        boardUpdate.setId(id);
+        boardUpdate.setArticleCount(board.getArticleCount() - 1);
+        boardUpdate.setUpdateTime(new Date());
+
+        //判断减1之后是否小于0
+        if (boardUpdate.getArticleCount() < 0) {
+            //如果小于0则设置为0
+            boardUpdate.setArticleCount(0);
+        }
+
+        //调用mapper
+        int row = 0;
+        try {
+            row = boardMapper.updateById(boardUpdate);
+        } catch (Exception e) {
+            //打印日志
+            log.error(ResultCode.ERROR_SERVICES.toString() + ", board id = " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        if (row != 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_BOARD_ARTICLE_COUNT.toString() + ", 受影响的行数不等于1");
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_BOARD_ARTICLE_COUNT));
+        }
     }
 }

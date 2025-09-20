@@ -43,4 +43,11 @@ class UserServiceImplTest {
         userService.addOneArticleCountById(1);
         System.out.println("更新成功");
     }
+
+    @Test
+    @Transactional
+    void subOneArticleCountById() {
+        userService.subOneArticleCountById(1);
+        System.out.println("更新成功");
+    }
 }
