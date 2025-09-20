@@ -16,7 +16,7 @@ spring:
 server:
   port: 9999
 
-mybatis:
+mybatis-plus:
 
   #配置mybatis xml的文件路径, 在resources下创建mapper文件夹，将xml文件放入
   mapper-locations: classpath:mapper/*Mapper.xml     # 直接指定文件
@@ -29,8 +29,10 @@ logging:
   file:
     name: log/forum.log #日志持久化路径
 
+
 forum:
   login:
     url: sign-in.html #拦截跳转登录页面
+
   index:
     board-num: 9 #首页显示的版块数

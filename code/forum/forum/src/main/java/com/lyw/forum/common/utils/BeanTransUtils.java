@@ -7,6 +7,7 @@ import com.lyw.forum.pojo.dataobject.Article;
 import com.lyw.forum.pojo.dataobject.Board;
 import com.lyw.forum.pojo.dataobject.User;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
+import com.lyw.forum.pojo.request.ArticleUpdateRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.ArticleSelectResponse;
@@ -95,5 +96,16 @@ public class BeanTransUtils {
         BeanUtils.copyProperties(articles, articleSelectResponse);
 
         return articleSelectResponse;
+    }
+
+    public static Article transArticleUpdateRequest(ArticleUpdateRequest articleUpdateRequest) {
+        if (articleUpdateRequest == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        Article article = new Article();
+        BeanUtils.copyProperties(articleUpdateRequest, article);
+
+        return article;
     }
 }

@@ -7,6 +7,7 @@ import com.lyw.forum.common.utils.SetDefaultUtils;
 import com.lyw.forum.mapper.ArticleMapper;
 import com.lyw.forum.pojo.dataobject.Article;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
+import com.lyw.forum.pojo.request.ArticleUpdateRequest;
 import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
@@ -17,6 +18,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 
 @Slf4j
@@ -139,6 +141,44 @@ public class ArticleServiceImpl implements IArticleService {
         //更新返回对象的访问次数
         articleSelectResponse.setVisitCount(article.getVisitCount() + 1);
 
+        return articleSelectResponse;
+    }
+
+    @Override
+    public void modify(ArticleUpdateRequest articleUpdateRequest) {
+        //转换
+        Article article = BeanTransUtils.transArticleUpdateRequest(articleUpdateRequest);
+
+        //设置更新时间
+        article.setUpdateTime(new Date());
+
+        //调用mapper更新结果
+        int result;
+        try {
+            result = articleMapper.updateById(article);
+        } catch (Exception e) {
+            log.error(ResultCode.ERROR_SERVICES.toString());
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        if (result != 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + article.getId());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+
+    }
+
+    @Override
+    public ArticleSelectResponse selectById(Integer id) {
+        //调用mapper查询结果
+        Article article = articleMapper.selectById(id);
+
+        //转换结果
+        ArticleSelectResponse articleSelectResponse = BeanTransUtils.transArticle(article);
+
+        //返回结果
         return articleSelectResponse;
     }
 

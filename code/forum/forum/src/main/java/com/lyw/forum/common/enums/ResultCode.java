@@ -25,7 +25,7 @@ public enum ResultCode {
 
     //帖子相关
     FAILED_ARTICLE_NOT_EXISTS(1301, "帖子不存在"),
-
+    FAILED_ARTICLE_BANNED(1302, "帖子状况异常"),
     //服务相关
     ERROR_SERVICES(2000, "服务异常"),
     ERROR_IS_NULL(2001, "数据为空");

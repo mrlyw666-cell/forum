@@ -87,7 +87,39 @@
     // ========================== 获取帖子详情 ========================== 
     // 成功后，设置ID,版块名，标题，并初始编辑区同时设置正文initEditor(edit_article.content);
     $.ajax({
+      type: "get",
+      url: "article/getDetailById?id=" + currentArticle.id,
 
+      success: function (result) {
+        if (result.code == 0) {
+          //成功
+          let article = result.data;
+          //1.设置帖子id
+          $('#edit_article_id').val(article.id);
+          //2.设置版块名
+          $('#edit_article_board_name').text(article.board.name);
+          //3.设置标题
+          $('#edit_article_title').val(article.title);
+          //4.设置正文
+          initEditor(article.content);
+        } else {
+          //失败
+          $.toast({
+            heading: '警告',
+            text: result.message,
+            icon: 'warning'
+          });
+        }
+      },
+
+        error: function () {
+          //提示信息
+          $.toast({
+            heading: "错误",
+            text: "访问出现问题, 请与管理员联系",
+            icon: "error",
+          });
+        }
     });
     
     // ========================== 初始化编辑器 ========================== 
@@ -148,11 +180,47 @@
           return;
       }
 
-        // 构造修改对象
 
         // 发送修改请求, 成功后跳转至首页changeNavActive($('#nav_board_index'));
         $.ajax({
+          type: "post",
+          url: "article/modify",
+          contentType: "application/json",
+          data: JSON.stringify({
+              id: articleIdEl.val(),
+              title: articleTitleEl.val(),
+              content: articleContentEl.val(),
+          }),
 
+          success: function (result) {
+            if (result.code == 0) {
+              //成功
+              // 提示
+              $.toast({
+                heading: '提示',
+                text: '修改成功',
+                icon: 'success'
+              });
+              //跳转到主列表页
+              changeNavActive($('#nav_board_index'));
+            } else {
+              //失败
+              $.toast({
+                heading: '警告',
+                text: result.message,
+                icon: 'warning'
+              });
+            }
+          },
+
+          error: function () {
+            //提示信息
+            $.toast({
+              heading: "错误",
+              text: "访问出现问题, 请与管理员联系",
+              icon: "error",
+            });
+          }
         });
     });
     

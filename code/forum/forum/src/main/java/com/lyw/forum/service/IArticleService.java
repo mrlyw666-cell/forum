@@ -1,6 +1,7 @@
 package com.lyw.forum.service;
 
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
+import com.lyw.forum.pojo.request.ArticleUpdateRequest;
 import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,4 +31,17 @@ public interface IArticleService {
      * @return 帖子详情
      */
     ArticleSelectResponse selectDetailById(Integer id);
+
+    /**
+     * 编辑帖子
+     * @param articleUpdateRequest 帖子信息 帖子id 帖子标题 帖子正文
+     */
+    void modify(ArticleUpdateRequest articleUpdateRequest);
+
+    /**
+     * 查询帖子
+     * @param id 帖子id
+     */
+    ArticleSelectResponse selectById(Integer id);
+
 }

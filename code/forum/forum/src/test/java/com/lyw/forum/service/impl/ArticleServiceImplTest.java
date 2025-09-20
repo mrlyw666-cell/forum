@@ -3,6 +3,7 @@ package com.lyw.forum.service.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
+import com.lyw.forum.pojo.request.ArticleUpdateRequest;
 import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.service.IArticleService;
 import jakarta.annotation.Resource;
@@ -52,6 +53,23 @@ class ArticleServiceImplTest {
     @Test
     void selectDetailById() throws JsonProcessingException {
         ArticleSelectResponse articleSelectResponse = articleService.selectDetailById(1);
+        System.out.println(objectMapper.writeValueAsString(articleSelectResponse));
+    }
+
+    @Test
+    @Transactional
+    void modify() {
+        ArticleUpdateRequest articleUpdateRequest = new ArticleUpdateRequest();
+        articleUpdateRequest.setId(1);
+        articleUpdateRequest.setTitle("测试修改帖子");
+        articleUpdateRequest.setContent("测试修改帖子内容");
+        articleService.modify(articleUpdateRequest);
+        System.out.println("修改成功");
+    }
+
+    @Test
+    void selectById() throws JsonProcessingException {
+        ArticleSelectResponse articleSelectResponse = articleService.selectById(1);
         System.out.println(objectMapper.writeValueAsString(articleSelectResponse));
     }
 }

@@ -2,6 +2,7 @@ package com.lyw.forum.controller;
 
 import com.lyw.forum.common.enums.ResultCode;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
+import com.lyw.forum.pojo.request.ArticleUpdateRequest;
 import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
@@ -135,5 +136,55 @@ public class ArticleController {
 
         //返回结果
         return AppResult.success(articleSelectResponse);
+    }
+
+    /**
+     * 修改帖子
+     * @param articleUpdateRequest 帖子信息
+     * @return
+     */
+    @RequestMapping("/modify")
+    public AppResult modify(@RequestBody @Validated ArticleUpdateRequest articleUpdateRequest, HttpServletRequest request) {
+        //获取当前用户信息
+        String id = request.getHeader("id");
+
+        if (id == null || !StringUtils.hasLength(id)) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //返回响应
+            return AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+
+        UserSelectResponse userSelectResponse = userService.selectById(Integer.parseInt(id));
+
+        //校验用户状态
+        if (userSelectResponse.getState() == 1) {
+            //返回错误信息
+            return AppResult.fail(ResultCode.FAILED_USER_BANNED);
+        }
+
+        //查询帖子信息
+        ArticleSelectResponse articleSelectResponse = articleService.selectById(articleUpdateRequest.getId());
+
+        //判断帖子是否有效
+        if (articleSelectResponse == null) {
+            //返回错误信息
+            return AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS);
+        }
+
+        //判断用户是否是帖子的作者
+        if (articleSelectResponse.getUserId() != userSelectResponse.getId()) {
+            //返回错误信息
+            return AppResult.fail(ResultCode.FAILED_FORBIDDEN   );
+        }
+
+        //调用 service
+        articleService.modify(articleUpdateRequest);
+
+        //打印日志
+        log.info("修改帖子成功, articleId: " + articleUpdateRequest.getId() + ", userId: " + userSelectResponse.getId());
+
+        //返回结果
+        return AppResult.success();
     }
 }

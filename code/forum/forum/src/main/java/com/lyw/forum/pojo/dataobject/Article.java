@@ -1,6 +1,7 @@
 package com.lyw.forum.pojo.dataobject;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
@@ -25,7 +26,9 @@ public class Article {
     private Date createTime;
     private Date updateTime;
     private String content;
+    @TableField(exist = false)
     private UserSelectResponse user;
+    @TableField(exist = false)
     private BoardSelectResponse board;
 
 }

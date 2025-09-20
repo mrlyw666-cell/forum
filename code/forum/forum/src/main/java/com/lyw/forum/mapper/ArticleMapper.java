@@ -129,4 +129,5 @@ public interface ArticleMapper extends BaseMapper<Article> {
             @Result(property = "board.state", column = "b_state"),
     })
     Article selectDetailById(Integer id);
+
 }
