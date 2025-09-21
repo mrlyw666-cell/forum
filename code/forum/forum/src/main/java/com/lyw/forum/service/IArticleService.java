@@ -63,4 +63,11 @@ public interface IArticleService {
      * @param id 帖子id
      */
     void addOneReplyCountById(Integer id);
+
+    /**
+     * 根据用户id查询帖子
+     * @param id
+     * @return
+     */
+    List<ArticleSelectResponse> selectByUserId(Integer id);
 }

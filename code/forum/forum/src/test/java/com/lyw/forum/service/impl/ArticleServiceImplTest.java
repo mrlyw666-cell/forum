@@ -93,4 +93,10 @@ class ArticleServiceImplTest {
         articleService.addOneReplyCountById(1);
         System.out.println("回复数加1成功");
     }
+
+    @Test
+    void selectByUserId() throws JsonProcessingException {
+        List<ArticleSelectResponse> articleSelectResponses = articleService.selectByUserId(1);
+        System.out.println(objectMapper.writeValueAsString(articleSelectResponses));
+    }
 }

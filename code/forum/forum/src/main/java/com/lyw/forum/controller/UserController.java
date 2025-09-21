@@ -8,12 +8,13 @@ import com.lyw.forum.pojo.response.UserLoginResponse;
 import com.lyw.forum.pojo.response.UserSelectResponse;
 import com.lyw.forum.service.IUserService;
 import jakarta.annotation.Resource;
-import jakarta.validation.constraints.NotNull;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -62,9 +63,17 @@ public class UserController {
     }
 
     @RequestMapping("/select")
-    public AppResult getUserInfo(@NotNull(message = "用户id不能为空") Integer id) {
-        //根据id查询用户信息
-        UserSelectResponse userSelectResponse = UserServiceImpl.selectById(id);
+    public AppResult getUserInfo(@RequestParam(value = "id", required = false) Integer id, HttpServletRequest request) {
+        //判断id是否为空
+        UserSelectResponse userSelectResponse = null;
+        if (id == null) {
+            String userId = request.getHeader("id");
+            //根据id查询用户信息
+            userSelectResponse = UserServiceImpl.selectById(Integer.parseInt(userId));
+        } else {
+            //根据id查询用户信息
+            userSelectResponse = UserServiceImpl.selectById(id);
+        }
 
         //判断用户信息是否为空
         if (userSelectResponse == null) {

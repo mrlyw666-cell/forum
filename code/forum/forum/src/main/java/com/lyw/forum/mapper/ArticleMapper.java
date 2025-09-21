@@ -130,4 +130,30 @@ public interface ArticleMapper extends BaseMapper<Article> {
     })
     Article selectDetailById(Integer id);
 
+    /**
+     * 根据用户id查询帖子
+     * @param id
+     * @return
+     */
+    @Select({
+            "SELECT",
+            "    b.id AS b_id,",
+            "    b.name AS b_name,",
+            "    a.id,",
+            "    a.board_id,",
+            "    a.user_id,",
+            "    a.title,",
+            "    a.visit_count,",
+            "    a.reply_count,",
+            "    a.like_count,",
+            "    a.state,",
+            "    a.create_time,",
+            "    a.update_time",
+            "FROM t_article a, t_board b",
+            "WHERE a.board_id = b.id",
+            "    AND a.delete_state = 0",
+            "    AND a.user_id = #{id}",
+            "ORDER BY a.create_time DESC"
+    })
+    List<Article> selectByUserId(Integer id);
 }

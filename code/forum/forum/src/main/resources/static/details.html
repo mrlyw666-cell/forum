@@ -344,7 +344,31 @@
     // 成功后，调用buildArticleReply()方法构建回复列表
     function loadArticleDetailsReply() {
       $.ajax({
-        
+        type: "get",
+        url: "articleReply/getReplies?id=" + currentArticle.id,
+
+        success: function (result) {
+          if (result.code == 0) {
+            //成功
+            buildArticleReply(result.data);
+          } else {
+            //提示信息
+            $.toast({
+              heading: "警告",
+              text: result.message,
+              icon: "warning",
+            });
+          }
+        },
+
+        error: function () {
+          //提示信息
+          $.toast({
+            heading: "错误",
+            text: "访问出现问题, 请与管理员联系",
+            icon: "error",
+          });
+        }
       });
     }
     // 

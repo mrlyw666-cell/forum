@@ -80,6 +80,7 @@ public class ArticleReplyController {
         return AppResult.success();
     }
 
+    @RequestMapping("/getReplies")
     public AppResult<List<ArticleReplySelectResponse>> getRepliesByArticleId(@NotNull(message = "id不能为空") Integer id) {
         //校验帖子是否存在
         ArticleSelectResponse articleSelectResponse = articleService.selectById(id);

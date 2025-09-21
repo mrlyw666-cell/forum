@@ -11,6 +11,7 @@ import com.lyw.forum.pojo.request.ArticleUpdateRequest;
 import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.ArticleSelectResponse;
 import com.lyw.forum.pojo.response.BoardSelectResponse;
+import com.lyw.forum.pojo.response.UserSelectResponse;
 import com.lyw.forum.service.IArticleService;
 import com.lyw.forum.service.IBoardService;
 import com.lyw.forum.service.IUserService;
@@ -315,6 +316,28 @@ public class ArticleServiceImpl implements IArticleService {
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
         }
+    }
+
+    @Override
+    public List<ArticleSelectResponse> selectByUserId(Integer id) {
+        //校验用户是否存在
+        UserSelectResponse userSelectResponse = userService.selectById(id);
+
+        if (userSelectResponse == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_EXISTS + ", id: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS));
+        }
+
+        //调用mapper
+        List<Article> articles = articleMapper.selectByUserId(id);
+
+        //转换
+        List<ArticleSelectResponse> articleSelectResponses = BeanTransUtils.transArticle(articles);
+
+        //返回结果
+        return articleSelectResponses;
     }
 
 }

@@ -261,4 +261,19 @@ public class ArticleController {
         //返回结果
         return AppResult.success();
     }
+
+    @RequestMapping("/getAllByUserId")
+    public AppResult getAllByUserId(@RequestParam(required = false) Integer id, HttpServletRequest request) {
+        //判断id是否为空
+        if (id == null) {
+            String userId = request.getHeader("id");
+            id = Integer.parseInt(userId);
+        }
+
+        //根据id查询用户信息
+        List<ArticleSelectResponse> articleSelectResponses = articleService.selectByUserId(id);
+
+        //返回结果
+        return AppResult.success(articleSelectResponses);
+    }
 }

@@ -2,6 +2,8 @@ package com.lyw.forum.pojo.response;
 
 import lombok.Data;
 
+import java.util.Date;
+
 @Data
 public class UserSelectResponse {
     private Integer id;
@@ -12,6 +14,8 @@ public class UserSelectResponse {
     private Byte gender;
     private String avatarUrl;
     private Byte isAdmin;
+    private Integer articleCount;
     private Byte state;
+    private Date createTime;
 
 }
