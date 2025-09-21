@@ -1,6 +1,7 @@
 package com.lyw.forum.common.utils;
 
 import com.lyw.forum.pojo.dataobject.Article;
+import com.lyw.forum.pojo.dataobject.ArticleReply;
 
 import java.util.Date;
 
@@ -16,5 +17,16 @@ public class SetDefaultUtils {
         article.setUpdateTime(new Date());
 
         return article;
+    }
+
+    public static ArticleReply setArticleReplyRequestDefault(ArticleReply articleReply) {
+        //设置默认值
+        articleReply.setLikeCount(0);
+        articleReply.setDeleteState((byte) 0);
+        articleReply.setState((byte) 0);
+        articleReply.setCreateTime(new Date());
+        articleReply.setUpdateTime(new Date());
+
+        return articleReply;
     }
 }

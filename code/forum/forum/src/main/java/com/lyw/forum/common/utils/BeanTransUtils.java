@@ -4,15 +4,14 @@ package com.lyw.forum.common.utils;
 import com.lyw.forum.common.enums.ResultCode;
 import com.lyw.forum.common.exception.ApplicationException;
 import com.lyw.forum.pojo.dataobject.Article;
+import com.lyw.forum.pojo.dataobject.ArticleReply;
 import com.lyw.forum.pojo.dataobject.Board;
 import com.lyw.forum.pojo.dataobject.User;
 import com.lyw.forum.pojo.request.ArticleCreateRequest;
+import com.lyw.forum.pojo.request.ArticleReplyCreateRequest;
 import com.lyw.forum.pojo.request.ArticleUpdateRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
-import com.lyw.forum.pojo.response.AppResult;
-import com.lyw.forum.pojo.response.ArticleSelectResponse;
-import com.lyw.forum.pojo.response.BoardSelectResponse;
-import com.lyw.forum.pojo.response.UserSelectResponse;
+import com.lyw.forum.pojo.response.*;
 import org.springframework.beans.BeanUtils;
 
 import java.util.List;
@@ -107,5 +106,30 @@ public class BeanTransUtils {
         BeanUtils.copyProperties(articleUpdateRequest, article);
 
         return article;
+    }
+
+    public static ArticleReply transArticleReplyCreateRequest(ArticleReplyCreateRequest articleReplyCreateRequest) {
+        if (articleReplyCreateRequest == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        ArticleReply articleReply = new ArticleReply();
+        BeanUtils.copyProperties(articleReplyCreateRequest, articleReply);
+
+        return articleReply;
+    }
+
+    public static List<ArticleReplySelectResponse> transArticleReply(List<ArticleReply> articleReplies) {
+        if (articleReplies == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        List<ArticleReplySelectResponse> articleReplySelectResponses = articleReplies.stream().map(articleReply -> {
+            ArticleReplySelectResponse articleReplySelectResponse = new ArticleReplySelectResponse();
+            BeanUtils.copyProperties(articleReply, articleReplySelectResponse);
+            return articleReplySelectResponse;
+        }).toList();
+
+        return articleReplySelectResponses;
     }
 }

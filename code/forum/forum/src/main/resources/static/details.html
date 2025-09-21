@@ -508,7 +508,45 @@
       // 3. 调用loadArticleDetailsReply()方法，重新构建回贴列表
       
       $.ajax({
+        type: "post",
+        url: "articleReply/create",
+        contentType: "application/json",
+        data: JSON.stringify({
+          articleId: articleIdEl.val(),
+          content: replyContentEl.val()
+        }),
 
+        success: function (result) {
+          if (result.code == 0) {
+            //成功提示
+            $.toast({
+              heading: '成功',
+              text: '回复成功',
+              icon: 'success'
+            });
+            //更新全局变量中的值
+            currentArticle.replyCount = currentArticle.replyCount + 1;
+            //更新页面上的回贴数
+            $('#details_article_replyCount').html(currentArticle.replyCount);
+            //重构回复列表
+            loadArticleDetailsReply();
+          } else {
+            $.toast({
+              heading: '警告',
+              text: result.message,
+              icon: 'warning'
+            });
+          }
+        },
+
+        error: function () {
+          //提示信息
+          $.toast({
+            heading: "错误",
+            text: "访问出现问题, 请与管理员联系",
+            icon: "error",
+          });
+        }
       });
     });
 

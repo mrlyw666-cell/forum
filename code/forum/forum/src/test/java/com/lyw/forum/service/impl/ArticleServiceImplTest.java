@@ -81,8 +81,16 @@ class ArticleServiceImplTest {
     }
 
     @Test
+    @Transactional
     void deleteById() {
         articleService.deleteById(1);
         System.out.println("删除成功");
+    }
+
+    @Test
+    @Transactional
+    void addOneReplyCountById() {
+        articleService.addOneReplyCountById(1);
+        System.out.println("回复数加1成功");
     }
 }

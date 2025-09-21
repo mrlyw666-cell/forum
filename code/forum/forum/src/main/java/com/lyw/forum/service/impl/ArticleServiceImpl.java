@@ -92,7 +92,7 @@ public class ArticleServiceImpl implements IArticleService {
         BoardSelectResponse boardSelectResponse = boardService.selectById(BoardId);
         if (boardSelectResponse == null) {
             //打印日志
-            log.error(ResultCode.FAILED_BOARD_NOT_EXISTS.toString() + ", boardId: " + BoardId);
+            log.error(ResultCode.FAILED_BOARD_NOT_EXISTS + ", boardId: " + BoardId);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_BOARD_NOT_EXISTS));
         }
@@ -116,7 +116,7 @@ public class ArticleServiceImpl implements IArticleService {
         //判断结果是否为空
         if (article == null) {
             //打印日志
-            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + id);
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS + ", id: " + id);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
         }
@@ -130,7 +130,7 @@ public class ArticleServiceImpl implements IArticleService {
         int result = articleMapper.updateById(articleUpdate);
         if (result != 1) {
             //打印日志
-            log.error(ResultCode.ERROR_SERVICES.toString() + ", id: " + id);
+            log.error(ResultCode.ERROR_SERVICES + ", id: " + id);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
         }
@@ -153,7 +153,7 @@ public class ArticleServiceImpl implements IArticleService {
         article.setUpdateTime(new Date());
 
         //调用mapper更新结果
-        int result;
+        int result = 0;
         try {
             result = articleMapper.updateById(article);
         } catch (Exception e) {
@@ -163,7 +163,7 @@ public class ArticleServiceImpl implements IArticleService {
 
         if (result != 1) {
             //打印日志
-            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + article.getId());
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS + ", id: " + article.getId());
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
         }
@@ -193,28 +193,28 @@ public class ArticleServiceImpl implements IArticleService {
 
         if (article == null || article.getDeleteState() == 1) {
             //打印日志
-            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + id);
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS + ", id: " + id);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
         }
 
         if (article.getState() == 1) {
             //打印日志
-            log.error(ResultCode.FAILED_ARTICLE_BANNED.toString() + ", id: " + id);
+            log.error(ResultCode.FAILED_ARTICLE_BANNED + ", id: " + id);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_BANNED));
         }
 
         //构建要更新的对象
         Article updateArticle = new Article();
-        article.setId(article.getId());
-        article.setLikeCount(article.getLikeCount() + 1);
-        article.setUpdateTime(new Date());
+        updateArticle.setId(article.getId());
+        updateArticle.setLikeCount(article.getLikeCount() + 1);
+        updateArticle.setUpdateTime(new Date());
 
         //调用mapper更新结果
-        int result;
+        int result = 0;
         try {
-            result = articleMapper.updateById(article);
+            result = articleMapper.updateById(updateArticle);
         } catch (Exception e) {
             log.error(ResultCode.ERROR_SERVICES.toString());
             throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
@@ -222,7 +222,7 @@ public class ArticleServiceImpl implements IArticleService {
 
         if (result != 1) {
             //打印日志
-            log.error(ResultCode.ERROR_SERVICES.toString() + ", id: " + id);
+            log.error(ResultCode.ERROR_SERVICES + ", id: " + id);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
         }
@@ -236,7 +236,7 @@ public class ArticleServiceImpl implements IArticleService {
 
         if (article == null || article.getDeleteState() == 1) {
             //打印日志
-            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString() + ", id: " + id);
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS + ", id: " + id);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
         }
@@ -258,7 +258,7 @@ public class ArticleServiceImpl implements IArticleService {
 
         if (result != 1) {
             //打印日志
-            log.error(ResultCode.ERROR_SERVICES.toString() + ", id: " + id);
+            log.error(ResultCode.ERROR_SERVICES + ", id: " + id);
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
         }
@@ -271,6 +271,50 @@ public class ArticleServiceImpl implements IArticleService {
 
         //打印日志
         log.info("删除帖子成功, ArticleId: " + id + ", userId: " + article.getUserId() + ", boardId: " + article.getBoardId());
+    }
+
+    @Override
+    public void addOneReplyCountById(Integer id) {
+        //获得帖子记录
+        Article article = articleMapper.selectById(id);
+
+        //校验帖子状态
+        if (article == null || article.getDeleteState() == 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_NOT_EXISTS + ", articleId: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+
+        //帖子被封
+        if (article.getState() == 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_ARTICLE_BANNED + ", articleId: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_ARTICLE_BANNED));
+        }
+
+        //构建要更新的对象
+        Article updateArticle = new Article();
+        updateArticle.setId(id);
+        updateArticle.setReplyCount(article.getReplyCount() + 1);
+        updateArticle.setUpdateTime(new Date());
+
+        //调用mapper更新结果
+        int result = 0;
+        try {
+            result = articleMapper.updateById(updateArticle);
+        } catch (Exception e) {
+            log.error(ResultCode.ERROR_SERVICES.toString());
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
+
+        if (result != 1) {
+            //打印日志
+            log.error(ResultCode.ERROR_SERVICES + ", articleId: " + id);
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.ERROR_SERVICES));
+        }
     }
 
 }

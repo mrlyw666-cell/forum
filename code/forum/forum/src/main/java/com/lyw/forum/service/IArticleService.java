@@ -56,4 +56,11 @@ public interface IArticleService {
      */
     @Transactional //当前方法中的执行过程会被事务所管理
     void deleteById(Integer id);
+
+
+    /**
+     * 帖子回复数 + 1
+     * @param id 帖子id
+     */
+    void addOneReplyCountById(Integer id);
 }
