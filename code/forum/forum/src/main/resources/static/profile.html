@@ -170,14 +170,38 @@
     // 构造查询用户信息的queryString
     let articleListQueryString = '';
     if (profileUserId) {
-      articleListQueryString = '?userId=' + profileUserId
+      articleListQueryString = '?id=' + profileUserId
     }
     // ============= 获取当前用户发贴 =============
     // url: 'article/getAllByUserId' + articleListQueryString
     // 成功后，调用buildProfileUserArticle()方法，构造帖子列表
 
     $.ajax({
-      
+      type: "get",
+      url: "article/getAllByUserId" + articleListQueryString,
+
+      success: function (result) {
+        if (result.code == 0) {
+          //成功
+          buildProfileUserArticle(result.data);
+        } else {
+          //提示信息
+          $.toast({
+            heading: "警告",
+            text: result.message,
+            icon: "warning",
+          });
+        }
+      },
+
+      error: function () {
+        //提示信息
+        $.toast({
+          heading: "错误",
+          text: "访问出现问题, 请与管理员联系",
+          icon: "error",
+        });
+      }
     });
 
     // ============= 构建用户帖子列表 =============
