@@ -27,7 +27,7 @@
         </div>
         <div class="col d-flex flex-column">
           <div class="card-body">
-            <h2 id="settings_nickname" class="mb-4">比特鑫哥</h2>
+            <h2 id="settings_nickname" class="mb-4"></h2>
             <input type="text" style="display: none;" id="settings_user_id">
             <div class="row align-items-center">
               <div class="col-auto">
@@ -193,7 +193,30 @@
     // ================= 获取用户详情，初始化页面内容 =================
     // 发送AJAX请求，成功时 调用initUserInfo方法，完成页面数据初始化
     $.ajax({
-      
+      type: "get",
+      url: "user/select",
+
+      success: function (result) {
+        if (result.code == 0) {
+          //成功
+          initUserInfo(result.data);
+        } else {
+          $.toast({
+            heading: '警告',
+            text: result.message,
+            icon: 'warning'
+          });
+        }
+      },
+
+      error: function () {
+        //提示信息
+        $.toast({
+          heading: "错误",
+          text: "访问出现问题, 请与管理员联系",
+          icon: "error",
+        });
+      },
     });
   });
 

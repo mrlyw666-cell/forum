@@ -10,6 +10,7 @@ import com.lyw.forum.common.utils.UUIDUtil;
 import com.lyw.forum.mapper.UserMapper;
 import com.lyw.forum.pojo.dataobject.User;
 import com.lyw.forum.pojo.request.UserLoginRequest;
+import com.lyw.forum.pojo.request.UserModifyRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.UserLoginResponse;
@@ -212,6 +213,122 @@ public class UserServiceImpl implements IUserService {
             log.error(ResultCode.FAILED_USER_ARTICLE_COUNT.toString() + ", 受影响的行数不等于1");
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_ARTICLE_COUNT));
+        }
+
+    }
+
+    @Override
+    public void modifyUserInfo(UserModifyRequest userModifyRequest) {
+        //判断用户是否存在
+        User existsUser = userMapper.selectById(userModifyRequest.getId());
+
+        if (existsUser == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS));
+        }
+
+        //定义一个标志位
+        Boolean flag = false;
+
+        //定义一个专门用来更新的对象
+        User userUpdate = new User();
+
+        //设置用户id
+        userUpdate.setId(userModifyRequest.getId());
+
+        //对每一个参数进行校验
+        //校验用户名
+        if (userModifyRequest.getUsername() != null || !userModifyRequest.getUsername().equals(existsUser.getUsername())) {
+            //进行用户名唯一校验
+            QueryWrapper<User> queryWrapper = new QueryWrapper();
+            queryWrapper.lambda().eq(User::getUsername, userModifyRequest.getUsername())
+                    .eq(User::getState, 0)
+                    .eq(User::getDeleteState, 0);
+            User user = userMapper.selectOne(queryWrapper);
+
+            if (user != null) {
+                //打印日志
+                log.error(ResultCode.FAILED_USER_EXISTS.toString());
+                //抛出异常
+                throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_EXISTS));
+            }
+
+            //数据库中没有该用户表示可以修改用户名
+            userUpdate.setUsername(userModifyRequest.getUsername());
+
+            //更新标志位
+            flag = true;
+        }
+
+
+
+        //校验昵称
+        if (userModifyRequest.getNickname() != null && !userModifyRequest.getNickname().equals(existsUser.getNickname())) {
+            //更新昵称
+            userUpdate.setNickname(userModifyRequest.getNickname());
+
+            //更新标志位
+            flag = true;
+        }
+
+        //校验性别
+        if (userModifyRequest.getGender() != null && !userModifyRequest.getGender().equals(existsUser.getGender())) {
+            //更新性别
+            userUpdate.setGender(userModifyRequest.getGender());
+
+            //校验合法性
+            if (userModifyRequest.getGender() < 0 || userModifyRequest.getGender() > 2) {
+                userUpdate.setGender((byte)2);
+            }
+            //更新标志位
+            flag = true;
+        }
+
+        //校验邮箱
+        if (userModifyRequest.getEmail() != null && !userModifyRequest.getEmail().equals(existsUser.getEmail())) {
+            //更新邮箱
+            userUpdate.setEmail(userModifyRequest.getEmail());
+
+            //更新标志位
+            flag = true;
+        }
+
+        //校验手机号
+        if (userModifyRequest.getPhoneNum() != null && !userModifyRequest.getPhoneNum().equals(existsUser.getPhoneNum())) {
+            //更新手机号
+            userUpdate.setPhoneNum(userModifyRequest.getPhoneNum());
+
+            //更新标志位
+            flag = true;
+        }
+
+        //校验个人简介
+        if (userModifyRequest.getRemark() != null && !userModifyRequest.getRemark().equals(existsUser.getRemark())) {
+            //更新个人简介
+            userUpdate.setRemark(userModifyRequest.getRemark());
+
+            //更新标志位
+            flag = true;
+        }
+
+        //判断是否需要更新
+        if (flag == false) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_MODIFY.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_NOT_MODIFY));
+        }
+
+        //调用mapper执行更新
+        int result = userMapper.updateById(userUpdate);
+
+        if (result != 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_MODIFY.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_NOT_MODIFY));
         }
 
     }

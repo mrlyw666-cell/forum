@@ -2,6 +2,7 @@ package com.lyw.forum.service.impl;
 
 import com.lyw.forum.common.utils.MD5Utils;
 import com.lyw.forum.common.utils.UUIDUtil;
+import com.lyw.forum.pojo.request.UserModifyRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.service.IUserService;
 import jakarta.annotation.Resource;
@@ -49,5 +50,19 @@ class UserServiceImplTest {
     void subOneArticleCountById() {
         userService.subOneArticleCountById(1);
         System.out.println("更新成功");
+    }
+
+    @Test
+    void modifyUserInfo() {
+        UserModifyRequest userModifyRequest = new UserModifyRequest();
+        userModifyRequest.setId(1);
+        userModifyRequest.setUsername("test1");
+        userModifyRequest.setNickname("测试用户");
+        userModifyRequest.setEmail("qq@qq.com1");
+        userModifyRequest.setGender((byte)1);
+        userModifyRequest.setPhoneNum("12345678901");
+        userModifyRequest.setRemark("测试简介");
+
+        userService.modifyUserInfo(userModifyRequest);
     }
 }

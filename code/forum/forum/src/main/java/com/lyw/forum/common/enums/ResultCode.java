@@ -17,6 +17,7 @@ public enum ResultCode {
     FAILED_USER_BANNED(1104, "用户被禁言, 请联系管理员, 并且重新登录"),
     FAILED_TWO_PWD_NOT_SAME(1105, "两次密码不一致"),
     FAILED_USER_ARTICLE_COUNT(1106, "更新用户帖子数量失败"),
+    FAILED_USER_NOT_MODIFY(1107, "用户信息未修改"),
 
     //版块相关
     FAILED_BOARD_ARTICLE_COUNT(1201, "更新板块帖子数量失败"),

@@ -1,6 +1,7 @@
 package com.lyw.forum.service;
 
 import com.lyw.forum.pojo.request.UserLoginRequest;
+import com.lyw.forum.pojo.request.UserModifyRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.UserLoginResponse;
 import com.lyw.forum.pojo.response.UserSelectResponse;
@@ -34,4 +35,10 @@ public interface IUserService {
      * @param id 用户id
      */
     void subOneArticleCountById(Integer id);
+
+    /**
+     * 修改用户信息
+     * @param userModifyRequest 要更新的对象
+     */
+    void modifyUserInfo(UserModifyRequest userModifyRequest);
 }
