@@ -226,6 +226,8 @@
     if (!user.avatarUrl) {
       user.avatarUrl = avatarUrl;
     }
+    //设置用户名
+
     // 用户Id
     $('#settings_user_id').val(user.id);
     // title 昵称
@@ -269,7 +271,52 @@
 
     // 发送请求，提示响应结果
     $.ajax({
-      
+      type: "post",
+      url: userURL,
+      contentType: "application/json",
+      data: JSON.stringify(userInfo),
+
+      success: function (result) {
+        if (result.code == 0) {
+
+          let user = result.data;
+
+          //user对象有效 并且昵称有效 修改页面内容
+          if(user && user.nickname) {
+            //个人中心页面的昵称
+            $('#settings_nickname').html(user.nickname);
+            //导航栏的昵称
+            $('#index_nav_nickname').html(user.nickname);
+          }
+
+          //密码修改成功强制登出
+          if(type == 2) {
+            location.assign("sign-in.html");
+            return;
+          }
+
+          $.toast({
+            heading: '成功',
+            text: result.message,
+            icon: 'success'
+          });
+        } else {
+          $.toast({
+            heading: '警告',
+            text: result.message,
+            icon: 'warning'
+          });
+        }
+      },
+
+      error: function () {
+        //提示信息
+        $.toast({
+          heading: "错误",
+          text: "访问出现问题, 请与管理员联系",
+          icon: "error",
+        });
+      },
     });
 
   }

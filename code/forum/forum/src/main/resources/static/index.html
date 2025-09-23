@@ -501,7 +501,39 @@
 
       // 发送站内信请求 url = message/send, 成功与失败都调用cleanMessageForm()方法，清空输入框
       $.ajax({
+        type: "post",
+        url: "message/send",
+        contentType: "application/json",
+        data: JSON.stringify(postData),
 
+        success: function (result) {
+          if (result.code == 0) {
+            // 清空输入框
+            cleanMessageForm();
+            // 提示信息
+            $.toast({
+              heading: '成功',
+              text: '发送成功',
+              icon: 'success'
+            });
+          } else {
+            // 提示信息
+            $.toast({
+              heading: '警告',
+              text: result.message,
+              icon: 'warning'
+            });
+          }
+        },
+
+        error: function () {
+          // 提示信息
+          $.toast({
+            heading: '错误',
+            text: '访问出现问题, 请与管理员联系',
+            icon: 'error'
+          });
+        },
       });
     });
 
@@ -522,7 +554,40 @@
     // 成功后，处理小红点是否显示 #index_nva_message_badge
     function requestMessageUnreadCount () {
       $.ajax({
-        
+        type: "get",
+        url: "message/selectUnreadCount",
+
+        success: function (result) {
+          if (result.code == 0) {
+            // 获取小红点
+            let badgeEl = $('#index_nva_message_badge');
+            if (result.data > 0) {
+              // 显示小红点
+              badgeEl.show();
+              // 设置数量
+              badgeEl.html(result.data);
+            } else {
+              // 隐藏小红点
+              badgeEl.hide();
+            }
+          } else {
+            // 提示信息
+            $.toast({
+              heading: '警告',
+              text: result.message,
+              icon: 'warning'
+            });
+          }
+        },
+
+        error: function () {
+          // 提示信息
+          $.toast({
+            heading: '错误',
+            text: '访问出现问题, 请与管理员联系',
+            icon: 'error'
+          });
+        },
       });
     }
     requestMessageUnreadCount();
@@ -532,7 +597,31 @@
     // 成功后，调用buildMessageList() 方法构建站内信列表
     function requestMessageList () {
       $.ajax({
-        
+        type: "get",
+        url: "message/getAll",
+
+        success: function (result) {
+          if (result.code == 0) {
+            // 构建列表
+            buildMessageList(result.data);
+          } else {
+            // 提示信息
+            $.toast({
+              heading: '警告',
+              text: result.message,
+              icon: 'warning'
+            });
+          }
+        },
+
+        error: function () {
+          // 提示信息
+          $.toast({
+            heading: '错误',
+            text: '访问出现问题, 请与管理员联系',
+            icon: 'error'
+          });
+        },
       });
     }
     requestMessageList();
@@ -614,12 +703,34 @@
 
         });
 
-        // 添加到列表
-        messageListDivEl.append(messageItemEL);
+        // 发送请求，更新状态为已读
+        if (messageItem.state == 0 && statusDotEl.hasClass('status-dot-animated bg-red')) {
+          $.ajax ({
+            type : 'post',
+            url : 'message/markRead',
+            contentType : 'application/x-www-form-urlencoded',
+            data : {
+              id : messageItem.id
+            },
 
-      });
-    }
-    
+            // 成功回调
+            success : function (respData) {
+              if (respData.code == 0) {
+                // 更新页面显示效果和messageItem.state
+                statusDotEl.removeClass('status-dot-animated bg-red');
+                // 修改未读为已读
+                statusDescEl.html('[已读]');
+                // 修改本地的对象状态属性
+                messageItem.state = 1;
+              }
+            }
+          });
+        }
+
+      // 添加到列表
+      messageListDivEl.append(messageItemEL);
+    });
+  }
     // ============ 处理阅读和回复站内信 ============
     // 清空站内信输入区
     function cleanMessageReplyForm () {

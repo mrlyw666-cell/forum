@@ -3,15 +3,10 @@ package com.lyw.forum.common.utils;
 
 import com.lyw.forum.common.enums.ResultCode;
 import com.lyw.forum.common.exception.ApplicationException;
-import com.lyw.forum.pojo.dataobject.Article;
-import com.lyw.forum.pojo.dataobject.ArticleReply;
-import com.lyw.forum.pojo.dataobject.Board;
-import com.lyw.forum.pojo.dataobject.User;
-import com.lyw.forum.pojo.request.ArticleCreateRequest;
-import com.lyw.forum.pojo.request.ArticleReplyCreateRequest;
-import com.lyw.forum.pojo.request.ArticleUpdateRequest;
-import com.lyw.forum.pojo.request.UserRegisterRequest;
+import com.lyw.forum.pojo.dataobject.*;
+import com.lyw.forum.pojo.request.*;
 import com.lyw.forum.pojo.response.*;
+import com.lyw.forum.pojo.response.BoardSelectResponse;
 import org.springframework.beans.BeanUtils;
 
 import java.util.List;
@@ -131,5 +126,41 @@ public class BeanTransUtils {
         }).toList();
 
         return articleReplySelectResponses;
+    }
+
+    public static Message transMessageCreateRequest(MessageCreateRequest messageCreateRequest) {
+        if (messageCreateRequest == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        Message message = new Message();
+        BeanUtils.copyProperties(messageCreateRequest, message);
+
+        return message;
+    }
+
+    public static List<MessageSelectResponse> transMessage(List<Message> messages) {
+        if (messages == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        List<MessageSelectResponse> messageSelectResponses = messages.stream().map(message -> {
+            MessageSelectResponse messageSelectResponse = new MessageSelectResponse();
+            BeanUtils.copyProperties(message, messageSelectResponse);
+            return messageSelectResponse;
+        }).toList();
+
+        return messageSelectResponses;
+    }
+
+    public static MessageSelectResponse transMessage(Message message) {
+        if (message == null) {
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        MessageSelectResponse messageSelectResponse = new MessageSelectResponse();
+        BeanUtils.copyProperties(message, messageSelectResponse);
+
+        return messageSelectResponse;
     }
 }

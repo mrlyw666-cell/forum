@@ -1,7 +1,9 @@
 package com.lyw.forum.controller;
 
 import com.lyw.forum.common.enums.ResultCode;
+import com.lyw.forum.pojo.request.ModifyPasswordRequest;
 import com.lyw.forum.pojo.request.UserLoginRequest;
+import com.lyw.forum.pojo.request.UserModifyRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.pojo.response.AppResult;
 import com.lyw.forum.pojo.response.UserLoginResponse;
@@ -82,5 +84,54 @@ public class UserController {
 
         //返回结果
         return AppResult.success(userSelectResponse);
+    }
+
+    @RequestMapping("/modifyInfo")
+    public AppResult modifyUserInfo(@RequestBody @Validated UserModifyRequest userModifyRequest, HttpServletRequest request) {
+
+        //对参数进行非空校验
+        if (userModifyRequest.getUsername() == null && userModifyRequest.getNickname() == null
+                && userModifyRequest.getEmail() == null && userModifyRequest.getPhoneNum() == null
+                && userModifyRequest.getRemark() == null && userModifyRequest.getGender() ==  null) {
+
+            //返回错误信息
+            return AppResult.fail("请输入要修改的内容");
+        }
+
+        //获取用户id
+        String id = request.getHeader("id");
+
+        //设置用户id
+        userModifyRequest.setId(Integer.parseInt(id));
+
+        //调用业务逻辑
+        UserServiceImpl.modifyUserInfo(userModifyRequest);
+
+        //把最新的用户信息返回
+        UserSelectResponse userSelectResponse = UserServiceImpl.selectById(Integer.parseInt(id));
+
+        //返回结果
+        return AppResult.success(userSelectResponse);
+    }
+
+    @RequestMapping("/modifyPwd")
+    public AppResult modifyPassword(@RequestBody @Validated ModifyPasswordRequest modifyPasswordRequest, HttpServletRequest request) {
+        //两次密码是否一样
+        if (!modifyPasswordRequest.getNewPassword().equals(modifyPasswordRequest.getPasswordRepeat())) {
+            //返回错误描述
+            return AppResult.fail(ResultCode.FAILED_TWO_PWD_NOT_SAME);
+        }
+
+        //获取用户id
+        String id = request.getHeader("id");
+
+        //设置用户id
+        modifyPasswordRequest.setId(Integer.parseInt(id));
+
+        //调用业务逻辑
+        UserServiceImpl.modifyPassword(modifyPasswordRequest);
+
+        //返回结果
+        return AppResult.success();
     }
 }

@@ -9,6 +9,7 @@ import com.lyw.forum.common.utils.MD5Utils;
 import com.lyw.forum.common.utils.UUIDUtil;
 import com.lyw.forum.mapper.UserMapper;
 import com.lyw.forum.pojo.dataobject.User;
+import com.lyw.forum.pojo.request.ModifyPasswordRequest;
 import com.lyw.forum.pojo.request.UserLoginRequest;
 import com.lyw.forum.pojo.request.UserModifyRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
@@ -240,7 +241,7 @@ public class UserServiceImpl implements IUserService {
 
         //对每一个参数进行校验
         //校验用户名
-        if (userModifyRequest.getUsername() != null || !userModifyRequest.getUsername().equals(existsUser.getUsername())) {
+        if (userModifyRequest.getUsername() == null || !userModifyRequest.getUsername().equals(existsUser.getUsername())) {
             //进行用户名唯一校验
             QueryWrapper<User> queryWrapper = new QueryWrapper();
             queryWrapper.lambda().eq(User::getUsername, userModifyRequest.getUsername())
@@ -331,6 +332,54 @@ public class UserServiceImpl implements IUserService {
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_NOT_MODIFY));
         }
 
+    }
+
+    @Override
+    public void modifyPassword(ModifyPasswordRequest modifyPasswordRequest) {
+        //查询用户信息
+        User existsUser = userMapper.selectById(modifyPasswordRequest.getId());
+
+        //校验用户是否存在
+        if (existsUser == null) {
+            //打印日志
+            log.error(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_USER_NOT_EXISTS));
+        }
+
+        //对老密码进行加密
+        String oldPassword = MD5Utils.md5Salt(modifyPasswordRequest.getOldPassword(), existsUser.getSalt());
+
+        //校验老密码是否正确
+        if (!existsUser.getPassword().equals(oldPassword)) {
+            //打印日志
+            log.error(ResultCode.FAILED.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED));
+        }
+
+        //生成一个盐值
+        String salt = UUIDUtil.UUID_32();
+
+        //生成新密码的密文
+        String encryptPassword = MD5Utils.md5Salt(modifyPasswordRequest.getNewPassword(), salt);
+
+        //创建一个更新的用户对象
+        User userUpdate = new User();
+        userUpdate.setId(modifyPasswordRequest.getId());
+        userUpdate.setPassword(encryptPassword);
+        userUpdate.setSalt(salt);
+        userUpdate.setUpdateTime(new Date());
+
+        //调用mapper执行更新
+        int result = userMapper.updateById(userUpdate);
+
+        if (result != 1) {
+            //打印日志
+            log.error(ResultCode.FAILED.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED));
+        }
     }
 
 }

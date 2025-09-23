@@ -1,5 +1,6 @@
 package com.lyw.forum.service;
 
+import com.lyw.forum.pojo.request.ModifyPasswordRequest;
 import com.lyw.forum.pojo.request.UserLoginRequest;
 import com.lyw.forum.pojo.request.UserModifyRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
@@ -41,4 +42,10 @@ public interface IUserService {
      * @param userModifyRequest 要更新的对象
      */
     void modifyUserInfo(UserModifyRequest userModifyRequest);
+
+    /**
+     * 修改密码
+     * @param modifyPasswordRequest 更新的密码对象
+     */
+    void modifyPassword(ModifyPasswordRequest modifyPasswordRequest);
 }

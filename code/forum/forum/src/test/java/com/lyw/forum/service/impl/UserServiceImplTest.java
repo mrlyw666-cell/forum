@@ -2,6 +2,7 @@ package com.lyw.forum.service.impl;
 
 import com.lyw.forum.common.utils.MD5Utils;
 import com.lyw.forum.common.utils.UUIDUtil;
+import com.lyw.forum.pojo.request.ModifyPasswordRequest;
 import com.lyw.forum.pojo.request.UserModifyRequest;
 import com.lyw.forum.pojo.request.UserRegisterRequest;
 import com.lyw.forum.service.IUserService;
@@ -56,13 +57,22 @@ class UserServiceImplTest {
     void modifyUserInfo() {
         UserModifyRequest userModifyRequest = new UserModifyRequest();
         userModifyRequest.setId(1);
-        userModifyRequest.setUsername("test1");
-        userModifyRequest.setNickname("测试用户");
+        userModifyRequest.setUsername("test11");
+        userModifyRequest.setNickname("测试用户1");
         userModifyRequest.setEmail("qq@qq.com1");
         userModifyRequest.setGender((byte)1);
         userModifyRequest.setPhoneNum("12345678901");
         userModifyRequest.setRemark("测试简介");
 
         userService.modifyUserInfo(userModifyRequest);
+    }
+
+    @Test
+    void modifyPassword() {
+        ModifyPasswordRequest modifyPasswordRequest = new ModifyPasswordRequest();
+        modifyPasswordRequest.setId(8);
+        modifyPasswordRequest.setOldPassword("1234567");
+        modifyPasswordRequest.setNewPassword("123456");
+        userService.modifyPassword(modifyPasswordRequest);
     }
 }

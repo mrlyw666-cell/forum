@@ -16,6 +16,7 @@ public class UserSelectResponse {
     private Byte isAdmin;
     private Integer articleCount;
     private Byte state;
+    private Byte deleteState;
     private Date createTime;
 
 }
