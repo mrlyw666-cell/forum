@@ -1,0 +1,38 @@
+spring:
+  application:
+  name: forum #项目名称
+
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/forum_db?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: liuyvanwang
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  mvc:
+    jackson:
+      date-format: yyyy-MM-dd HH:mm:ss #日期格式化 json序列化时使用
+
+server:
+  port: 9999
+
+mybatis-plus:
+
+  #配置mybatis xml的文件路径, 在resources下创建mapper文件夹，将xml文件放入
+  mapper-locations: classpath:mapper/*Mapper.xml     # 直接指定文件
+
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl #配置打印MyBatis执行日志
+    map-underscore-to-camel-case: true #配置驼峰自动转换
+
+logging:
+  file:
+    name: log/forum.log #日志持久化路径
+
+
+forum:
+  login:
+    url: sign-in.html #拦截跳转登录页面
+
+  index:
+    board-num: 9 #首页显示的版块数

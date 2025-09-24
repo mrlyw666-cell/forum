@@ -107,13 +107,49 @@ public class MessageController {
         }
 
         //判断站内信是不是自己的
-        if (messageSelectResponse.getReceiveUserId() == Integer.parseInt(request.getHeader("id"))) {
+        if (messageSelectResponse.getReceiveUserId() != Integer.parseInt(request.getHeader("id"))) {
             //返回错误信息
             return AppResult.fail(ResultCode.FAILED_FORBIDDEN);
         }
 
         //调用业务逻辑
         messageService.updateStateById(id, (byte) 1);
+
+        //返回结果
+        return AppResult.success();
+    }
+
+    @RequestMapping("/reply")
+    public AppResult reply(HttpServletRequest request, Integer repliedId, String content) {
+        //获取用户id
+        String id = request.getHeader("id");
+
+        //校验当前用户状态
+        UserSelectResponse userSelectResponse = userService.selectById(Integer.parseInt(id));
+
+        if (userSelectResponse.getState() == 1) {
+            //用户已禁言 打印日志
+            log.error(ResultCode.FAILED_USER_BANNED.toString());
+            //返回结果
+            return AppResult.fail(ResultCode.FAILED_USER_BANNED);
+        }
+
+        //校验被回复的站内信是否存在
+        MessageSelectResponse messageSelectResponse = messageService.selectById(repliedId);
+
+        if (messageSelectResponse == null || messageSelectResponse.getDeleteState() == 1) {
+            //被回复的站内信不存在
+            return AppResult.fail(ResultCode.FAILED_NOT_EXISTS);
+        }
+
+        //构建请求体
+        MessageCreateRequest messageCreateRequest = new MessageCreateRequest();
+        messageCreateRequest.setPostUserId(Integer.parseInt(id));//发送者id
+        messageCreateRequest.setReceiveUserId(messageSelectResponse.getPostUserId()); //接收者id
+        messageCreateRequest.setContent(content);
+
+        //调用service
+        messageService.reply(repliedId, messageCreateRequest);
 
         //返回结果
         return AppResult.success();

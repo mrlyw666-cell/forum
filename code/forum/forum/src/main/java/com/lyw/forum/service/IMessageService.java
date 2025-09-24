@@ -39,4 +39,11 @@ public interface IMessageService {
      * @param state 站内信状态
      */
     void updateStateById(Integer id, Byte state);
+
+    /**
+     * 回复
+     * @param repliedId 被回复的站内信id
+     * @param messageCreateRequest 创建站内信对象
+     */
+    void reply(Integer replied, MessageCreateRequest messageCreateRequest);
 }

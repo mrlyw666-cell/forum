@@ -113,7 +113,7 @@ public class MessageServiceImpl implements IMessageService {
     @Override
     public void updateStateById(Integer id, Byte state) {
         //非空校验
-        if (id == null || id < 1|| state == null || state < 0 || state > 2) {
+        if (id == null || id < 1 || state == null || state < 0 || state > 2) {
             //打印日志
             log.error(ResultCode.FAILED_PARAMS_VALIDATE.toString());
             //抛出异常
@@ -134,5 +134,24 @@ public class MessageServiceImpl implements IMessageService {
             //抛出异常
             throw new ApplicationException(AppResult.fail(ResultCode.FAILED_UPDATE));
         }
+    }
+
+    @Override
+    public void reply(Integer repliedId, MessageCreateRequest messageCreateRequest) {
+        //校验被回复者的栈内信是否存在
+        MessageSelectResponse messageSelectResponse = selectById(repliedId);
+
+        if (messageSelectResponse == null || messageSelectResponse.getDeleteState() == 1) {
+            //打印日志
+            log.error(ResultCode.FAILED_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.fail(ResultCode.FAILED_NOT_EXISTS));
+        }
+
+        //更新状态位已回复
+        updateStateById(repliedId, (byte) 2);
+
+        //把回复的内容写入数据库
+        create(messageCreateRequest);
     }
 }

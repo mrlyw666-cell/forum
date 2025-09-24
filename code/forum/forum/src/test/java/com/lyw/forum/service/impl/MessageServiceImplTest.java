@@ -55,4 +55,15 @@ class MessageServiceImplTest {
         MessageSelectResponse messageSelectResponse = messageService.selectById(1);
         System.out.println(objectMapper.writeValueAsString(messageSelectResponse));
     }
+
+    @Test
+    void reply() {
+        MessageCreateRequest messageCreateRequest = new MessageCreateRequest();
+        messageCreateRequest.setPostUserId(8);
+        messageCreateRequest.setReceiveUserId(1);
+        messageCreateRequest.setContent("测试");
+
+        messageService.reply(1, messageCreateRequest);
+        System.out.println("回复成功");
+    }
 }

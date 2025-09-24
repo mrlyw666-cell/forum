@@ -109,38 +109,29 @@
         </dependency>
     </dependencies>
 
+    <profiles>
+        <profile>
+            <id>dev</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <profile.name>dev</profile.name>
+            </properties>
+        </profile>
+        <profile>
+            <id>prod</id>
+            <properties>
+                <profile.name>prod</profile.name>
+            </properties>
+        </profile>
+    </profiles>
+
     <build>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-
-            <!-- mybatis 生成器插件 -->
-            <plugin>
-                <groupId>org.mybatis.generator</groupId>
-                <artifactId>mybatis-generator-maven-plugin</artifactId>
-                <version>${mybatis-generator-plugin-version}</version>
-                <executions>
-                    <execution>
-                        <id>Generate MyBatis Artifacts</id>
-                        <phase>deploy</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <!-- 相关配置 -->
-                <configuration>
-                    <!-- 打开日志 -->
-                    <verbose>true</verbose>
-                    <!-- 允许覆盖 -->
-                    <overwrite>true</overwrite>
-                    <!-- 配置文件路径 -->
-                    <configurationFile>
-                        src/main/resources/mybatis/generatorConfig.xml
-                    </configurationFile>
-                </configuration>
             </plugin>
         </plugins>
     </build>
