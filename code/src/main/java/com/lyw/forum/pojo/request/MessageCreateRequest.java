@@ -6,7 +6,6 @@ import lombok.Data;
 
 @Data
 public class MessageCreateRequest {
-    @NotNull(message = "发帖用户id不能为空")
     private Integer postUserId;
     @NotNull(message = "接收用户id不能为空")
     private Integer receiveUserId;

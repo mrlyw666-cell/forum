@@ -173,7 +173,7 @@ public class ArticleController {
         }
 
         //判断用户是否是帖子的作者
-        if (articleSelectResponse.getUserId() != userSelectResponse.getId()) {
+        if (!articleSelectResponse.getUserId().equals(userSelectResponse.getId())) {
             //返回错误信息
             return AppResult.fail(ResultCode.FAILED_FORBIDDEN);
         }
