@@ -1,3 +1,6 @@
+server:
+  port: 9999
+
 spring:
   application:
   name: forum #项目名称
@@ -13,9 +16,26 @@ spring:
     jackson:
       date-format: yyyy-MM-dd HH:mm:ss #日期格式化 json序列化时使用
 
-server:
-  port: 9999
 
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: deepseek-r1:32b
+    openai:
+      api-key: sk-8fa8d0c5f30a4357997110d2de6ce15a
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-chat
+          temperature: 0.6
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: debug
+
+
+  file:
+    name: log/forum.log #日志持久化路径
 mybatis-plus:
 
   #配置mybatis xml的文件路径, 在resources下创建mapper文件夹，将xml文件放入
@@ -25,9 +45,6 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl #配置打印MyBatis执行日志
     map-underscore-to-camel-case: true #配置驼峰自动转换
 
-logging:
-  file:
-    name: log/forum.log #日志持久化路径
 
 
 forum:
